@@ -15,13 +15,14 @@ import { CloudSync } from './services/cloud-sync.service';
 import { compressImage } from './utils/image.util';
 import { EntryItem } from './ui/entry-item.component';
 import { Calendar } from './ui/calendar.component';
+import { Stats } from './ui/stats.component';
 import { Settings } from './ui/settings.component';
 import { EditModal } from './ui/edit-modal.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, CardModule, ButtonModule, TextareaModule, ProgressBarModule, TagModule, SelectModule, ToastModule, Settings, EntryItem, EditModal, Calendar],
+  imports: [FormsModule, CardModule, ButtonModule, TextareaModule, ProgressBarModule, TagModule, SelectModule, ToastModule, Settings, EntryItem, EditModal, Calendar, Stats],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
