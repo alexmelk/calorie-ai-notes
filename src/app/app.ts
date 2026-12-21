@@ -138,7 +138,10 @@ export class App implements OnDestroy {
 
   dismissPreview() { this.preview.set(null); }
 
-  pickPhoto() { this.photoInput()?.click(); }
+  pickPhoto() {
+    const el = this.photoInput() ?? (document.getElementById('photoFileInput') as HTMLInputElement | null);
+    el?.click();
+  }
 
   async onPhotoFile(ev: Event) {
     const input = ev.target as HTMLInputElement;
