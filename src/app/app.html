@@ -1,0 +1,109 @@
+@if (userName()) {
+  <div class="app-shell">
+    <div class="page-head">
+      <h1><span class="pi pi-sun"></span> Калории <span style="color:var(--accent)">ИИ</span></h1>
+      <div class="wrap head-actions">
+        <span class="user-chip"><span class="pi pi-user"></span> {{ userName() }}</span>
+        <p-button icon="pi pi-cog" label="Настройки" [text]="true" severity="secondary" (onClick)="toggleSettings()" />
+        <p-button icon="pi pi-sign-out" [text]="true" severity="secondary" aria-label="Сменить пользователя" (onClick)="logout()" />
+      </div>
+    </div>
+
+    <app-settings />
+
+    <!-- Ввод -->
+    <p-card class="block">
+      <label class="field-label">Что съели? Опишите текстом</label>
+      <textarea rows="3" pInputTextarea [autoResize]="true" style="width:100%"
+        [value]="inputText()" (input)="onInput($any($event.target).value)" (keydown)="onKey($event)"
+        placeholder="Например: овсянка на молоке 250 г, банан, кофе с сахаром. Или: борщ 300мл, котлета куриная, рис 150г"></textarea>
+      <div class="wrap" style="margin-top:12px">
+        <p-button label="Проверить калорийность" icon="pi pi-sparkle" [loading]="busy()" (onClick)="analyze()" />
+        <p-button label="Добавить вручную" icon="pi pi-pen-to-square" [text]="true" severity="secondary" (onClick)="addManual()" />
+      </div>
+      @if (error()) { <p class="err"><span class="pi pi-exclamation-triangle"></span> {{ error() }}</p> }
+    </p-card>
+
+    <!-- Предпросмотр оценки -->
+    @if (preview(); as pv) {
+      <p-card class="block preview">
+        <div class="between">
+          <span class="p-card-title"><span class="pi pi-eye"></span> Предпросмотр</span>
+          <p-tag severity="success" [rounded]="true"><span class="pi pi-bolt"></span>&nbsp;{{ pv.est.kcal }} ккал</p-tag>
+        </div>
+        <div class="entry-text">{{ pv.text }}</div>
+        <div class="wrap">
+          <p-tag severity="secondary" [rounded]="true">Б {{ pv.est.p }}</p-tag>
+          <p-tag severity="secondary" [rounded]="true">Ж {{ pv.est.f }}</p-tag>
+          <p-tag severity="secondary" [rounded]="true">У {{ pv.est.c }}</p-tag>
+          <p-tag [severity]="$any(pv.est.source === 'ai' ? 'info' : 'warn')" [rounded]="true">{{ pv.est.source === 'ai' ? 'ИИ' : 'словарь' }}</p-tag>
+        </div>
+        @if (pv.note) { <p class="sub">{{ pv.note }}</p> }
+        @for (i of pv.est.items; track $index) {
+          <div class="item-line"><span class="k">{{ i.name }}{{ i.grams ? ' · ' + i.grams + ' г' : '' }}</span><span class="v">{{ i.kcal }} ккал · Б{{ i.p }} Ж{{ i.f }} У{{ i.c }}</span></div>
+        }
+        <div class="wrap" style="margin-top:14px">
+          <p-button label="Добавить в заметки" icon="pi pi-plus" (onClick)="addNote()" />
+          <p-button label="Не добавлять" [text]="true" severity="secondary" (onClick)="dismissPreview()" />
+        </div>
+      </p-card>
+    }
+
+    <!-- Итоги дня -->
+    <p-card class="block">
+      <div class="between">
+        <span class="p-card-title">Итог за сегодня</span>
+        <span class="muted">{{ dayLabel }}</span>
+      </div>
+      <div class="grid-4" style="margin-top:14px">
+        <div class="stat"><div class="stat-value" style="color:var(--accent)">{{ totals().k }}</div><div class="stat-label">ккал</div></div>
+        <div class="stat"><div class="stat-value">{{ totals().p }}</div><div class="stat-label">белки</div></div>
+        <div class="stat"><div class="stat-value">{{ totals().f }}</div><div class="stat-label">жиры</div></div>
+        <div class="stat"><div class="stat-value">{{ totals().c }}</div><div class="stat-label">углеводы</div></div>
+      </div>
+      <p-progressbar [value]="goalPct()" [style]="{ height: '10px', marginTop: '12px' }" [ariaLabel]="'Прогресс по калориям'"></p-progressbar>
+      <p class="sub" style="margin-top:8px">{{ goalText() }}</p>
+    </p-card>
+
+    <!-- История -->
+    <div class="between" style="margin:6px 2px 12px">
+      <span class="p-card-title"><span class="pi pi-list"></span> Заметки</span>
+      <div class="wrap">
+        <div class="seg">
+          <button class="seg-btn" [class.on]="historyView() === 'list'" (click)="historyView.set('list')">Список</button>
+          <button class="seg-btn" [class.on]="historyView() === 'calendar'" (click)="historyView.set('calendar')">Календарь</button>
+        </div>
+        @if (historyView() === 'list') {
+          <p-select [options]="filterOptions" [ngModel]="filter()" (ngModelChange)="filter.set($any($event))" optionLabel="label" optionValue="value" [style]="{ width: '140px' }" />
+        }
+      </div>
+    </div>
+
+    @if (historyView() === 'calendar') {
+      <app-calendar [busyId]="busyId()" (edit)="edit($event)" (del)="remove($event)" (recalc)="recalc($event)" />
+    } @else {
+      @for (e of shown(); track e.id) {
+        <app-entry-item [entry]="e" [busy]="busyId() === e.id" (edit)="edit($event)" (del)="remove($event)" (recalc)="recalc($event)" />
+      } @empty {
+        <p-card class="block"><p class="empty">Пока пусто. Опишите приём пищи выше</p></p-card>
+      }
+    }
+
+    <p class="foot">Данные хранятся локально в этом браузере (localStorage).</p>
+  </div>
+
+  <p-toast position="top-right" />
+
+  @if (editing(); as e) {
+    <app-edit-modal [entry]="e" (saved)="saveEdit($event)" (close)="closeEdit()" />
+  }
+} @else {
+  <div class="login-screen">
+    <p-card class="login-card">
+      <h2 class="login-title"><span class="pi pi-sun"></span> Калории <span style="color:var(--accent)">ИИ</span></h2>
+      <p class="sub" style="text-align:center">Введите имя — оно сохранится в этом браузере и будет показано в шапке.</p>
+      <input pInputText [(ngModel)]="loginName" placeholder="Ваше имя" (keydown.enter)="login()" style="width:100%;margin:14px 0 10px" />
+      <p-button label="Войти" icon="pi pi-sign-in" styleClass="login-btn" [disabled]="!loginName().trim()" (onClick)="login()" />
+    </p-card>
+  </div>
+}

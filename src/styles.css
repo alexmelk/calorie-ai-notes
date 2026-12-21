@@ -1,0 +1,75 @@
+@import "primeicons/primeicons.css";
+
+:root{
+  --bg:#0b0f14; --card:#161b22; --card2:#1c232c; --line:#2a313c;
+  --txt:#e6edf3; --muted:#8b97a7; --accent:#10b981; --accent2:#34d399;
+  --danger:#f85149; --warn:#d29922;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(1200px 800px at 50% -10%, #172033 0%, var(--bg) 60%);
+  color:var(--txt);
+  font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif;
+}
+.app-shell{max-width:820px;margin:0 auto;padding:16px 16px 40px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 2px 18px}
+.page-head h1{font-size:22px;margin:0;font-weight:700;display:flex;align-items:center;gap:8px}
+.page-head h1 .pi{color:var(--accent)}
+.block{margin-bottom:16px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:10px}
+.wrap{display:flex;gap:8px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:12.5px;margin:2px 0 0}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:18px 0}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:8px 0 0}
+.field-label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.item-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-top:1px dashed var(--line)}
+.item-line .k{color:#cdd6df}
+.item-line .v{color:var(--muted);white-space:nowrap}
+.entry-text{margin:10px 0 8px;white-space:pre-wrap;color:#cdd6df;font-size:14px;overflow-wrap:anywhere}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.item-grid{display:grid;grid-template-columns:1fr 74px 84px 62px 62px 62px 40px;gap:8px;align-items:center}
+.item-grid > *:first-child{min-width:0}
+@media (max-width:640px){ .grid-4{grid-template-columns:1fr 1fr} .item-grid{grid-template-columns:1fr 60px 70px 52px 52px 52px 36px} }
+
+/* PrimeNG tweaks */
+.p-card .p-card-title{font-weight:700}
+.p-tag{gap:4px}
+.block .p-card-body{padding:18px}
+.stat-value{font-size:26px;font-weight:800;line-height:1.1}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.stat{text-align:center}
+.overlay-spin{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;background:#0b0f14a8;backdrop-filter:blur(1px)}
+.pos-rel{position:relative}
+
+/* Формы PrimeNG должны заполнять свою ячейку и НЕ распиирать сетку/flex */
+.p-inputnumber,
+.p-inputtext,
+.p-select,
+.p-password,
+.p-inputtextarea,
+.p-textarea,
+textarea.p-component,
+.p-inputnumber-input,
+.p-password-input{ width:100% }
+/* всё, что может вылезти по ширине */
+.p-card-content, .p-dialog-content, .p-card-body, .stack, .wrap, .between, .grid-2, .grid-4, .item-nums{ min-width:0; overflow-wrap:anywhere }
+.grid-2>*, .grid-4>*, .stack>*, .item-nums>*{ min-width:0 }
+/* заголовки/тексты не должны ломать сетку длинным словом */
+h1,h2,h3,strong,.p-card-title{ overflow-wrap:anywhere }
+/* диалоги: скролл только вертикальный, без горизонтального переполнения */
+.p-dialog-content{ overflow-x:hidden }
+/* мелкие экраны */
+@media (max-width:520px){
+  .app-shell{padding:12px 10px 32px}
+  .page-head{gap:8px}
+  .grid-4{grid-template-columns:1fr 1fr}
+}
+@media (max-width:360px){
+  .grid-4{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:22px}
+}
+
