@@ -48,9 +48,9 @@ import { Entry } from '../models';
   styles: [`
     :host{display:block;margin-bottom:12px}
     .entry-card ::ng-deep .p-card-body{padding:14px 16px}
-    .entry-head{align-items:flex-start;gap:8px}
-    .head-tags{flex:1 1 auto;min-width:0}
-    .head-act{flex:0 0 auto;display:flex;align-items:center}
+    .entry-head{align-items:flex-start;gap:8px;flex-wrap:nowrap}
+    .head-tags{flex:1 1 auto;min-width:0;flex-wrap:wrap}
+    .head-act{flex:0 0 auto;display:flex;align-items:flex-start}
     .entry-text{margin:10px 0 6px;white-space:pre-wrap;color:#cdd6df;font-size:14px}
     .entry-time{margin-top:8px;display:inline-flex;align-items:center;gap:6px}
   `],
