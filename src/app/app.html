@@ -20,7 +20,6 @@
       <div class="wrap card-actions" style="margin-top:12px">
         <p-button label="Проверить калорийность" icon="pi pi-sparkles" [loading]="busy()" (onClick)="analyze()" />
         <p-button label="По фото" icon="pi pi-camera" [text]="true" severity="secondary" [loading]="photoBusy()" (onClick)="pickPhoto()" />
-        <p-button label="Добавить вручную" icon="pi pi-pen-to-square" [text]="true" severity="secondary" (onClick)="addManual()" />
       </div>
       <input #photoInput id="photoFileInput" type="file" accept="image/*" class="visually-hidden" (change)="onPhotoFile($event)" />
       @if (error()) { <p class="err"><span class="pi pi-exclamation-triangle"></span> {{ error() }}</p> }

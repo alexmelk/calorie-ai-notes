@@ -165,13 +165,6 @@ export class App implements OnDestroy {
     }
   }
 
-  addManual() {
-    const text = this.inputText().trim();
-    if (!text) return;
-    this.store.add({ id: Date.now(), ts: Date.now(), text, kcal: 0, p: 0, f: 0, c: 0, items: [], source: 'manual', note: 'вручную (не учтено в итогах)' });
-    this.inputText.set('');
-  }
-
   remove(id: number) { this.store.remove(id); }
   edit(e: Entry) { this.editing.set(e); }
 
