@@ -80,10 +80,6 @@ export class App implements OnDestroy {
     const n = this.loginName().trim();
     if (n) this.store.setUserName(n);
   }
-  logout() {
-    this.store.setUserName(null);
-    this.loginName.set('');
-  }
 
   readonly shown = computed(() => {
     const day = new Date().toISOString().slice(0, 10);
