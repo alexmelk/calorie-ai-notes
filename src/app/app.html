@@ -74,7 +74,7 @@
           <button class="seg-btn" [class.on]="historyView() === 'calendar'" (click)="historyView.set('calendar')">Календарь</button>
         </div>
         @if (historyView() === 'list') {
-          <p-select styleClass="filter-select" [options]="filterOptions" [ngModel]="filter()" (ngModelChange)="filter.set($any($event))" optionLabel="label" optionValue="value" [style]="{ width: '140px' }" />
+          <p-select class="filter-select" [options]="filterOptions" [ngModel]="filter()" (ngModelChange)="filter.set($any($event))" optionLabel="label" optionValue="value" [style]="{ width: '140px' }" />
         }
       </div>
     </div>
