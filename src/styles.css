@@ -125,3 +125,54 @@ h1,h2,h3,strong,.p-card-title{ overflow-wrap:anywhere }
   }
 }
 
+/* ===== Анимации ===== */
+@keyframes cnFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes cnFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cnScaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes cnPop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+
+/* тактильность кнопок */
+.p-button{transition:transform .15s ease,background-color .2s ease,box-shadow .2s ease,opacity .2s ease,border-color .2s ease}
+.p-button:not(:disabled):active{transform:translateY(0) scale(.97)}
+@media (hover:hover){
+  .p-button:not(:disabled):hover{transform:translateY(-1px)}
+}
+
+/* мягкие карточки */
+.p-card{transition:box-shadow .25s ease,border-color .25s ease}
+@media (hover:hover){
+  .app-shell > .p-card:hover,.app-shell .block:hover{box-shadow:0 8px 28px #00000040}
+}
+
+/* появление записей (лёгкая волна) */
+app-entry-item{animation:cnFadeUp .38s ease both}
+app-entry-item:nth-of-type(2){animation-delay:.05s}
+app-entry-item:nth-of-type(3){animation-delay:.1s}
+app-entry-item:nth-of-type(4){animation-delay:.15s}
+app-entry-item:nth-of-type(5){animation-delay:.2s}
+app-entry-item:nth-of-type(n+6){animation-delay:.25s}
+
+/* экран входа и модалки */
+.login-card{animation:cnScaleIn .45s ease both}
+.user-chip{animation:cnFadeIn .5s ease both}
+
+/* плавный прогресс и цифры */
+.p-progressbar-value{transition:width .6s cubic-bezier(.4,0,.2,1)}
+.stat-value{transition:color .3s ease}
+
+/* изображения (фото, превью, QR) */
+.preview-photo,.entry-photo,.qr-box img{animation:cnFadeIn .45s ease both}
+
+/* превью оценки появится мягко */
+.p-card.preview{animation:cnFadeUp .35s ease both}
+
+/* уважение к системной настройке «меньше движения» */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+
