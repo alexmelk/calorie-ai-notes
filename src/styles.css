@@ -6,12 +6,18 @@
   --danger:#f85149; --warn:#d29922;
 }
 *{box-sizing:border-box}
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 html,body{margin:0;min-height:100%}
 body{
   background:radial-gradient(1200px 800px at 50% -10%, #172033 0%, var(--bg) 60%);
   color:var(--txt);
   font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:contain;
 }
+img,svg,video{max-width:100%}
+button,input,select,textarea{font-family:inherit}
 .app-shell{max-width:820px;margin:0 auto;padding:16px 16px 40px}
 .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 2px 18px}
 .page-head h1{font-size:22px;margin:0;font-weight:700;display:flex;align-items:center;gap:8px}
@@ -62,14 +68,51 @@ textarea.p-component,
 h1,h2,h3,strong,.p-card-title{ overflow-wrap:anywhere }
 /* диалоги: скролл только вертикальный, без горизонтального переполнения */
 .p-dialog-content{ overflow-x:hidden }
-/* мелкие экраны */
-@media (max-width:520px){
-  .app-shell{padding:12px 10px 32px}
-  .page-head{gap:8px}
-  .grid-4{grid-template-columns:1fr 1fr}
+/* ===== Мобильная адаптация ===== */
+@media (max-width:768px){
+  .app-shell{padding:12px 14px calc(28px + env(safe-area-inset-bottom));}
+  .page-head{margin:2px 0 14px;gap:8px}
+  .page-head h1{font-size:19px}
+  .block .p-card-body{padding:14px}
+  .grid-2{grid-template-columns:1fr}
+  /* крупные тач-цели */
+  .p-button{min-height:44px}
+  .p-button.p-button-icon-only{min-width:44px;min-height:44px;padding:0}
+  .p-button-label{white-space:nowrap}
+  /* поля не должны приближать автозумом iOS (нужен font-size >= 16px) */
+  .p-inputtext, .p-inputnumber-input, .p-password-input, .p-select-label,
+  textarea.p-component, .p-inputtextarea{ font-size:16px; min-height:44px; }
+  .p-select{min-height:44px}
+  /* диалоги на весь низ экрана и прокрутка */
+  .p-dialog{max-width:96vw !important}
+  .p-dialog-content{max-height:70vh;overflow-y:auto}
 }
-@media (max-width:360px){
-  .grid-4{grid-template-columns:1fr 1fr}
+
+@media (max-width:520px){
+  .app-shell{padding:10px 10px calc(24px + env(safe-area-inset-bottom));}
+  .page-head{flex-wrap:wrap}
+  .page-head h1{font-size:18px}
+  .grid-4{grid-template-columns:1fr 1fr;gap:8px}
   .stat-value{font-size:22px}
+  /* в шапке прячем подписи кнопок — остаются иконки */
+  .head-actions .p-button-label{display:none}
+  .head-actions .p-button{padding:0 10px}
+  .user-chip{padding:5px 10px;font-size:12px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* кнопки действий — в столбик на всю ширину */
+  .card-actions{flex-direction:column;align-items:stretch}
+  .card-actions .p-button{width:100%}
+}
+
+@media (max-width:380px){
+  .grid-4{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:20px}
+}
+
+/* безопасные зоны «чёлки»/home indicator */
+@supports(padding:max(0px)){
+  .app-shell{
+    padding-left:max(14px, env(safe-area-inset-left));
+    padding-right:max(14px, env(safe-area-inset-right));
+  }
 }
 

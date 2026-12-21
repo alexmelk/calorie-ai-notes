@@ -136,10 +136,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .wrap{display:flex;gap:6px;flex-wrap:wrap}
     .between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
     @media (max-width:520px){
-      .cell .dnum{font-size:12px}
-      .cell{min-height:38px}
+      .cal{--gap:4px}
+      .cal-toolbar{gap:4px}
+      .seg{flex:1 1 100%;justify-content:space-between}
+      .seg-btn{flex:1;padding:8px 6px}
+      .cell{min-height:44px;border-radius:8px}
+      .cell .dnum{font-size:13px}
       .cell .kkcal{font-size:9px}
-      .cell.wide{height:74px}
+      .cell.wide{height:76px}
+      .weekdays{font-size:10px}
+      .cal-title{font-size:15px}
+    }
+    @media (max-width:380px){
+      .cell .kkcal{display:none}
+      .cell{min-height:40px}
     }
   `],
 })
