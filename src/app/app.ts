@@ -13,6 +13,7 @@ import { Estimate, EstimateResult } from './services/estimate.service';
 import { Store } from './services/store.service';
 import { CloudSync } from './services/cloud-sync.service';
 import { compressImage } from './utils/image.util';
+import { dayKey } from './utils/date.util';
 import { EntryItem } from './ui/entry-item.component';
 import { Calendar } from './ui/calendar.component';
 import { Stats } from './ui/stats.component';
@@ -83,9 +84,8 @@ export class App implements OnDestroy {
   }
 
   readonly shown = computed(() => {
-    const day = new Date().toISOString().slice(0, 10);
-    const dk = (ts: number) => new Date(ts).toISOString().slice(0, 10);
-    return this.filter() === 'all' ? this.entries() : this.entries().filter(e => dk(e.ts) === day);
+    const day = dayKey(Date.now());
+    return this.filter() === 'all' ? this.entries() : this.entries().filter(e => dayKey(e.ts) === day);
   });
 
   readonly totals = this.store.dayTotals;

@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Entry, Settings } from '../models';
+import { dayKey } from '../utils/date.util';
 
 const CFG_KEY = 'calorie-angular-settings-v2';      // общие настройки устройства (API-ключ и т.п.)
 const USER_KEY = 'calorie-angular-user';
@@ -21,8 +22,6 @@ export const DEFAULT_SETTINGS: Settings = {
   cloudBinId: '',
   cloudKey: '',
 };
-
-const dayKey = (ts: number) => new Date(ts).toISOString().slice(0, 10);
 
 @Injectable({ providedIn: 'root' })
 export class Store {

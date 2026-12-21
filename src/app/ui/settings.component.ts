@@ -14,6 +14,7 @@ import { CloudSync } from '../services/cloud-sync.service';
 import { QrService } from '../services/qr.service';
 import { Entry, Settings as AppSettings } from '../models';
 import { APP_VERSION } from '../version';
+import { dayKey } from '../utils/date.util';
 
 const MODELS = [
   { label: 'Qwen4 35B A3B (быстро, дешёво)', value: 'qwen4-35b-a3b' },
@@ -297,7 +298,7 @@ export class Settings implements OnDestroy {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `calorie-notes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `calorie-notes-${dayKey(Date.now())}.json`;
     a.click();
     URL.revokeObjectURL(url);
     this.msg.add({ severity: 'success', summary: 'Экспорт', detail: `Сохранено ${this.store.entries().length} записей.`, life: 3000 });

@@ -3,11 +3,12 @@ import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { Entry } from '../models';
 import { Store } from '../services/store.service';
+import { dayKey } from '../utils/date.util';
 import { EntryItem } from './entry-item.component';
 
 type ViewMode = 'month' | 'week' | 'day';
 
-const key = (d: Date) => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x.toISOString().slice(0, 10); };
+const key = (d: Date) => dayKey(d);
 const startOfDay = (d: Date) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 const startOfWeek = (d: Date) => { const x = startOfDay(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };

@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { Store } from '../services/store.service';
-
-const dayKey = (ts: number) => new Date(ts).toISOString().slice(0, 10);
+import { dayKey, shiftDays } from '../utils/date.util';
 
 @Component({
   selector: 'app-stats',
@@ -82,14 +81,14 @@ export class Stats {
   });
 
   readonly today = computed(() => this.sums().get(dayKey(Date.now())) || 0);
-  readonly yesterday = computed(() => this.sums().get(dayKey(Date.now() - 86400000)) || 0);
+  readonly yesterday = computed(() => this.sums().get(dayKey(shiftDays(new Date(), -1))) || 0);
   readonly diff = computed(() => this.today() - this.yesterday());
 
   readonly last7 = computed(() => {
     const out: { key: string; kcal: number; label: string; isToday: boolean }[] = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 86400000);
-      const k = dayKey(d.getTime());
+      const d = shiftDays(new Date(), -i);
+      const k = dayKey(d);
       out.push({ key: k, kcal: this.sums().get(k) || 0, label: d.toLocaleDateString('ru', { weekday: 'short' }), isToday: i === 0 });
     }
     return out;
