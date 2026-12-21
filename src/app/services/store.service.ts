@@ -76,10 +76,12 @@ export class Store {
 
   readonly today = computed(() => this.entries().filter(e => dayKey(e.ts) === dayKey(Date.now())));
 
-  readonly dayTotals = computed(() =>
-    this.today().filter(e => e.source !== 'manual')
-      .reduce((a, e) => ({ k: a.k + e.kcal, p: a.p + e.p, f: a.f + e.f, c: a.c + e.c }), { k: 0, p: 0, f: 0, c: 0 })
-  );
+  readonly dayTotals = computed(() => {
+    const t = this.today().filter(e => e.source !== 'manual')
+      .reduce((a, e) => ({ k: a.k + e.kcal, p: a.p + e.p, f: a.f + e.f, c: a.c + e.c }), { k: 0, p: 0, f: 0, c: 0 });
+    // ккал — целое, БЖУ — максимум один знак после запятой (без «хвостов» float)
+    return { k: Math.round(t.k), p: +t.p.toFixed(1), f: +t.f.toFixed(1), c: +t.c.toFixed(1) };
+  });
 
   add(entry: Entry) {
     this.entries.update(list => [entry, ...list]);
