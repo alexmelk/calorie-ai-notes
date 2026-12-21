@@ -1,9 +1,10 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Entry, Settings } from '../models';
 
-const LS_KEY = 'calorie-angular-entries-v1';
-const CFG_KEY = 'calorie-angular-settings-v2';
+const CFG_KEY = 'calorie-angular-settings-v2';      // общие настройки устройства (API-ключ и т.п.)
 const USER_KEY = 'calorie-angular-user';
+const LEGACY_ENTRIES = 'calorie-angular-entries-v1'; // старые общие заметки (мигрируем)
+const MIG_FLAG = 'calorie-angular-entries-mig-v3';
 
 // Ключи НЕ хранятся в коде (публичный репозиторий). Пользователь добавляет их
 // в «Настройках» — они сохраняются только в localStorage этого браузера.
@@ -22,17 +23,24 @@ const dayKey = (ts: number) => new Date(ts).toISOString().slice(0, 10);
 
 @Injectable({ providedIn: 'root' })
 export class Store {
-  readonly entries = signal<Entry[]>(this.read());
-  readonly settings = signal<Settings>(this.readCfg());
   readonly userName = signal<string | null>(this.readUser());
+  readonly entries = signal<Entry[]>([]);
+  readonly settings = signal<Settings>(this.readCfg());
+
+  constructor() {
+    this.migrateLegacyEntries();
+    this.entries.set(this.readEntries());
+  }
 
   setUserName(name: string | null) {
-    const clean = (name || '').trim();
-    this.userName.set(clean || null);
+    const clean = (name || '').trim() || null;
+    this.userName.set(clean);
     try {
       if (clean) localStorage.setItem(USER_KEY, clean);
       else localStorage.removeItem(USER_KEY);
     } catch { /* no storage */ }
+    this.migrateLegacyEntries();
+    this.entries.set(this.readEntries());
   }
 
   readonly today = computed(() => this.entries().filter(e => dayKey(e.ts) === dayKey(Date.now())));
@@ -69,14 +77,38 @@ export class Store {
 
   saveSettings(s: Settings) {
     this.settings.set(s);
-    localStorage.setItem(CFG_KEY, JSON.stringify(s));
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(s)); } catch { /* no storage */ }
   }
 
-  private read(): Entry[] {
-    try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]') as Entry[]; } catch { return []; }
+  // --- ключи заметок по пользователю ---
+  private userTag(): string {
+    const u = this.userName();
+    return u ? encodeURIComponent(u) : 'guest';
+  }
+  private entriesKey(): string {
+    return `calorie-angular-entries-v3-${this.userTag()}`;
+  }
+
+  /** Разовый перенос старых общих заметок под текущего пользователя. */
+  private migrateLegacyEntries() {
+    try {
+      if (localStorage.getItem(MIG_FLAG)) return;
+      const u = this.userName();
+      if (!u) return; // ждём, пока выберут пользователя
+      const legacy = localStorage.getItem(LEGACY_ENTRIES);
+      const key = this.entriesKey();
+      if (legacy && !localStorage.getItem(key)) {
+        localStorage.setItem(key, legacy);
+      }
+      localStorage.setItem(MIG_FLAG, '1');
+    } catch { /* no storage */ }
+  }
+
+  private readEntries(): Entry[] {
+    try { return JSON.parse(localStorage.getItem(this.entriesKey()) || '[]') as Entry[]; } catch { return []; }
   }
   private persist() {
-    localStorage.setItem(LS_KEY, JSON.stringify(this.entries()));
+    try { localStorage.setItem(this.entriesKey(), JSON.stringify(this.entries())); } catch { /* no storage */ }
   }
   private readCfg(): Settings {
     try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') }; }
