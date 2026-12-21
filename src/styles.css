@@ -67,6 +67,11 @@ textarea.p-component,
 h1,h2,h3,strong,.p-card-title{ overflow-wrap:anywhere }
 /* диалоги: скролл только вертикальный, без горизонтального переполнения */
 .p-dialog-content{ overflow-x:hidden }
+/* центрирование надписи в select-фильтре «Сегодня/Все» */
+.filter-select .p-select-label{
+  display:flex; align-items:center; justify-content:center; text-align:center;
+}
+.filter-select .p-select-dropdown{ display:flex; align-items:center; }
 /* ===== Мобильная адаптация ===== */
 @media (max-width:768px){
   .app-shell{padding:12px 14px calc(28px + env(safe-area-inset-bottom));}
