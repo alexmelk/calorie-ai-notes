@@ -22,7 +22,7 @@
 }
 .login-card{
   position:relative; width:100%; max-width:380px; text-align:center;
-  background:linear-gradient(165deg, #1b232c 0%, #151b22 100%);
+  background:linear-gradient(165deg, var(--card) 0%, var(--card2) 100%);
   border:1px solid var(--line); border-radius:24px;
   padding:34px 26px 26px;
   box-shadow:0 24px 70px rgba(0,0,0,.5);

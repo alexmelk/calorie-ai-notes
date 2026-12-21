@@ -4,17 +4,26 @@
   --bg:#0b0f14; --card:#161b22; --card2:#1c232c; --line:#2a313c;
   --txt:#e6edf3; --muted:#8b97a7; --accent:#10b981; --accent2:#34d399;
   --danger:#f85149; --warn:#d29922;
+  --bg-glow:#172033; --soft:#cdd6df; --scrim:rgba(11,15,20,.66);
+}
+/* светлая тема */
+body.app-light{
+  --bg:#eef1f6; --card:#ffffff; --card2:#f2f5fa; --line:#dce3ed;
+  --txt:#1b2430; --muted:#5c6878; --accent:#059669; --accent2:#10b981;
+  --danger:#dc2626; --warn:#d97706;
+  --bg-glow:#ffffff; --soft:#3d4a5c; --scrim:rgba(226,232,240,.72);
 }
 *{box-sizing:border-box}
 html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 html,body{margin:0;min-height:100%}
 body{
-  background:radial-gradient(1200px 800px at 50% -10%, #172033 0%, var(--bg) 60%);
+  background:radial-gradient(1200px 800px at 50% -10%, var(--bg-glow) 0%, var(--bg) 60%);
   color:var(--txt);
   font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif;
   overflow-x:hidden;
   -webkit-tap-highlight-color:transparent;
   overscroll-behavior-y:contain;
+  transition:background-color .3s ease, color .3s ease;
 }
 img,svg,video{max-width:100%}
 button,input,select,textarea{font-family:inherit}
@@ -36,9 +45,9 @@ button,input,select,textarea{font-family:inherit}
 .empty{text-align:center;color:var(--muted);padding:18px 0}
 .field-label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px}
 .item-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-top:1px dashed var(--line)}
-.item-line .k{color:#cdd6df}
+.item-line .k{color:var(--soft)}
 .item-line .v{color:var(--muted);white-space:nowrap}
-.entry-text{margin:10px 0 8px;white-space:pre-wrap;color:#cdd6df;font-size:14px;overflow-wrap:anywhere}
+.entry-text{margin:10px 0 8px;white-space:pre-wrap;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .item-grid{display:grid;grid-template-columns:1fr 74px 84px 62px 62px 62px 40px;gap:8px;align-items:center}
@@ -52,7 +61,7 @@ button,input,select,textarea{font-family:inherit}
 .stat-value{font-size:26px;font-weight:800;line-height:1.1}
 .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
 .stat{text-align:center}
-.overlay-spin{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;background:#0b0f14a8;backdrop-filter:blur(1px)}
+.overlay-spin{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:12px;background:var(--scrim);backdrop-filter:blur(1px)}
 .pos-rel{position:relative}
 
 /* Формы PrimeNG должны заполнять свою ячейку и НЕ распиирать сетку/flex */

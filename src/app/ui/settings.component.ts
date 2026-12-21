@@ -30,6 +30,12 @@ const MODELS = [
     <p-dialog header="Настройки" [visible]="open()" [modal]="true" [style]="{ width: 'min(560px, 94vw)' }"
       [draggable]="false" [resizable]="false" (onHide)="open.set(false)">
       <div class="stack">
+        <h4 class="sect">Внешний вид</h4>
+        <div class="row-switch">
+          <p-toggleswitch [ngModel]="isLight()" (ngModelChange)="toggleTheme($event)" inputId="themeSwitch" />
+          <span>Светлая тема</span>
+        </div>
+
         <h4 class="sect">ИИ</h4>
         <p class="sub" style="margin:0">OpenAI-совместимый endpoint. Без ключа работает встроенный офлайн-словарь продуктов.</p>
         <div><label class="field-label">Base URL</label><input pInputText style="width:100%" [(ngModel)]="form.baseUrl" placeholder="https://api.aitunnel.ru/v1" /></div>
@@ -156,6 +162,9 @@ export class Settings implements OnDestroy {
   }
 
   isKnownModel() { return this.models.some(m => m.value === this.form.model); }
+
+  isLight() { return this.store.theme() === 'light'; }
+  toggleTheme(on: boolean) { this.store.setTheme(on ? 'light' : 'dark'); }
 
   toggle() { if (!this.open()) this.form = { ...this.store.settings() }; this.open.update(v => !v); }
 

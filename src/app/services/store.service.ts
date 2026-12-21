@@ -3,8 +3,11 @@ import { Entry, Settings } from '../models';
 
 const CFG_KEY = 'calorie-angular-settings-v2';      // общие настройки устройства (API-ключ и т.п.)
 const USER_KEY = 'calorie-angular-user';
+const THEME_KEY = 'calorie-angular-theme';
 const LEGACY_ENTRIES = 'calorie-angular-entries-v1'; // старые общие заметки (мигрируем)
 const MIG_FLAG = 'calorie-angular-entries-mig-v3';
+
+export type Theme = 'dark' | 'light';
 
 // Ключи НЕ хранятся в коде (публичный репозиторий). Пользователь добавляет их
 // в «Настройках» — они сохраняются только в localStorage этого браузера.
@@ -26,10 +29,38 @@ export class Store {
   readonly userName = signal<string | null>(this.readUser());
   readonly entries = signal<Entry[]>([]);
   readonly settings = signal<Settings>(this.readCfg());
+  readonly theme = signal<Theme>(this.readTheme());
 
   constructor() {
     this.migrateLegacyEntries();
     this.entries.set(this.readEntries());
+    this.applyThemeClass(this.theme());
+  }
+
+  setTheme(t: Theme) {
+    this.theme.set(t);
+    try { localStorage.setItem(THEME_KEY, t); } catch { /* no storage */ }
+    this.applyThemeClass(t);
+  }
+
+  private applyThemeClass(t: Theme) {
+    try {
+      const b = document.body;
+      if (b) {
+        b.classList.toggle('app-dark', t === 'dark');
+        b.classList.toggle('app-light', t === 'light');
+      }
+      const mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute('content', t === 'light' ? '#eef1f6' : '#0b0f14');
+    } catch { /* no DOM */ }
+  }
+
+  private readTheme(): Theme {
+    try {
+      const v = localStorage.getItem(THEME_KEY);
+      if (v === 'light' || v === 'dark') return v;
+    } catch { /* no storage */ }
+    return 'dark';
   }
 
   setUserName(name: string | null) {

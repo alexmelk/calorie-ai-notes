@@ -122,7 +122,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .cell .dnum{font-size:14px;font-weight:600}
     .cell .wlabel{font-size:11px;color:var(--muted);text-transform:capitalize}
     .cell .kkcal{font-size:10.5px;color:var(--muted);line-height:1;margin-top:2px}
-    .cell .kkcal.big{font-size:12px;color:#cdd6df;font-weight:600}
+    .cell .kkcal.big{font-size:12px;color:var(--soft);font-weight:600}
     .cell.today{border-color:var(--accent2)}
     .cell.sel{outline:2px solid var(--accent);outline-offset:-2px}
     .cell.other{opacity:.45}
