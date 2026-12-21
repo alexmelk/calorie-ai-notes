@@ -70,7 +70,6 @@ export class App implements OnDestroy {
   readonly editing = signal<Entry | null>(null);
   readonly preview = signal<{ text: string; est: EstimateResult; note?: string; image?: string } | null>(null);
   readonly photoBusy = signal(false);
-  readonly photoInput = viewChild<HTMLInputElement>('photoInput');
 
   readonly settings = this.store.settings;
   readonly entries = this.store.entries;
@@ -139,8 +138,8 @@ export class App implements OnDestroy {
   dismissPreview() { this.preview.set(null); }
 
   pickPhoto() {
-    const el = this.photoInput() ?? (document.getElementById('photoFileInput') as HTMLInputElement | null);
-    el?.click();
+    const el = document.getElementById('photoFileInput') as HTMLInputElement | null;
+    if (el && typeof el.click === 'function') el.click();
   }
 
   async onPhotoFile(ev: Event) {
