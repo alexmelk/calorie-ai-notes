@@ -36,6 +36,7 @@ import { Entry } from '../models';
           </div>
         </div>
 
+        @if (entry().image) { <img class="entry-photo" [src]="entry().image" alt="Фото еды" /> }
         <div class="entry-text">{{ entry().text }}</div>
         @if (entry().note) { <p class="sub">{{ entry().note }}</p> }
         @for (i of entry().items; track $index) {
@@ -51,6 +52,7 @@ import { Entry } from '../models';
     .entry-head{align-items:flex-start;gap:8px;flex-wrap:nowrap}
     .head-tags{flex:1 1 auto;min-width:0;flex-wrap:wrap}
     .head-act{flex:0 0 auto;display:flex;align-items:flex-start}
+    .entry-photo{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:8px 0}
     .entry-text{margin:10px 0 6px;white-space:pre-wrap;color:#cdd6df;font-size:14px}
     .entry-time{margin-top:8px;display:inline-flex;align-items:center;gap:6px}
   `],

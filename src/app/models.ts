@@ -20,6 +20,7 @@ export interface Entry {
   items: FoodItem[];
   source: EntrySource;
   note?: string;
+  image?: string;
 }
 
 export interface Settings {

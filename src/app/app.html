@@ -18,9 +18,11 @@
         [value]="inputText()" (input)="onInput($any($event.target).value)" (keydown)="onKey($event)"
         placeholder="Например: овсянка на молоке 250 г, банан, кофе с сахаром. Или: борщ 300мл, котлета куриная, рис 150г"></textarea>
       <div class="wrap card-actions" style="margin-top:12px">
-        <p-button label="Проверить калорийность" icon="pi pi-sparkle" [loading]="busy()" (onClick)="analyze()" />
+        <p-button label="Проверить калорийность" icon="pi pi-sparkles" [loading]="busy()" (onClick)="analyze()" />
+        <p-button label="По фото" icon="pi pi-camera" [text]="true" severity="secondary" [loading]="photoBusy()" (onClick)="pickPhoto()" />
         <p-button label="Добавить вручную" icon="pi pi-pen-to-square" [text]="true" severity="secondary" (onClick)="addManual()" />
       </div>
+      <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoFile($event)" />
       @if (error()) { <p class="err"><span class="pi pi-exclamation-triangle"></span> {{ error() }}</p> }
     </p-card>
 
@@ -31,6 +33,7 @@
           <span class="p-card-title"><span class="pi pi-eye"></span> Предпросмотр</span>
           <p-tag severity="success" [rounded]="true"><span class="pi pi-bolt"></span>&nbsp;{{ pv.est.kcal }} ккал</p-tag>
         </div>
+        @if (pv.image) { <img class="preview-photo" [src]="pv.image" alt="Фото еды" /> }
         <div class="entry-text">{{ pv.text }}</div>
         <div class="wrap">
           <p-tag severity="secondary" [rounded]="true">Б {{ pv.est.p }}</p-tag>

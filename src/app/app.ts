@@ -12,6 +12,7 @@ import { Entry } from './models';
 import { Estimate, EstimateResult } from './services/estimate.service';
 import { Store } from './services/store.service';
 import { CloudSync } from './services/cloud-sync.service';
+import { compressImage } from './utils/image.util';
 import { EntryItem } from './ui/entry-item.component';
 import { Calendar } from './ui/calendar.component';
 import { Settings } from './ui/settings.component';
@@ -67,7 +68,9 @@ export class App implements OnDestroy {
     { label: 'Все', value: 'all' },
   ];
   readonly editing = signal<Entry | null>(null);
-  readonly preview = signal<{ text: string; est: EstimateResult; note?: string } | null>(null);
+  readonly preview = signal<{ text: string; est: EstimateResult; note?: string; image?: string } | null>(null);
+  readonly photoBusy = signal(false);
+  readonly photoInput = viewChild<HTMLInputElement>('photoInput');
 
   readonly settings = this.store.settings;
   readonly entries = this.store.entries;
@@ -128,12 +131,37 @@ export class App implements OnDestroy {
   addNote() {
     const p = this.preview();
     if (!p) return;
-    this.store.add(this.estimate.newEntry(p.text, p.est, p.note));
+    this.store.add(this.estimate.newEntry(p.text, p.est, p.note, p.image));
     this.preview.set(null);
     this.inputText.set('');
   }
 
   dismissPreview() { this.preview.set(null); }
+
+  pickPhoto() { this.photoInput()?.click(); }
+
+  async onPhotoFile(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    this.error.set('');
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { this.error.set('Выбери изображение.'); return; }
+    if (!this.settings().apiKey) { this.error.set('Для анализа фото нужен API-ключ ИИ в настройках.'); return; }
+    this.photoBusy.set(true); this.preview.set(null);
+    try {
+      const aiImg = await compressImage(file, 1024, 0.85);
+      const thumb = await compressImage(file, 420, 0.7);
+      const est = await this.estimate.aiFromImage(aiImg, s => this.elapsed.set(s));
+      const names = est.items.map(i => i.name).filter(Boolean).slice(0, 4).join(', ');
+      this.preview.set({ text: names ? 'Фото: ' + names : 'Фото еды', est, image: thumb });
+    } catch (e: any) {
+      this.error.set(e?.message || String(e));
+    } finally {
+      this.photoBusy.set(false);
+      this.elapsed.set(0);
+    }
+  }
 
   addManual() {
     const text = this.inputText().trim();

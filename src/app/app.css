@@ -15,3 +15,4 @@
 .login-title .pi{color:var(--accent)}
 .login-btn{width:100%}
 .login-btn ::ng-deep{width:100%}
+.preview-photo{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:8px 0}

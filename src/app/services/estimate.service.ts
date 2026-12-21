@@ -136,6 +136,58 @@ export class Estimate {
     };
   }
 
+  async aiFromImage(dataUrl: string, onSec?: (s: number) => void): Promise<EstimateResult> {
+    const cfg = this.store.settings();
+    const base = (cfg.baseUrl || 'https://api.openai.com/v1').replace(/\/$/, '');
+    const ctrl = new AbortController();
+    const t0 = Date.now();
+    const LIMIT = cfg.aiTimeout || 90;
+    const timer = setTimeout(() => ctrl.abort(), LIMIT * 1000);
+    const tick = onSec ? setInterval(() => onSec(Math.floor((Date.now() - t0) / 1000)), 500) : null;
+    let data: any;
+    try {
+      const res = await fetch(base + '/chat/completions', {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey },
+        body: JSON.stringify({
+          model: cfg.model || 'gpt-4o-mini',
+          temperature: 0.2,
+          max_tokens: 4000,
+          messages: [
+            { role: 'system', content: 'Ты диетолог. По фотографии еды оцени её калорийность. Отвечай ТОЛЬКО JSON без пояснений вида {"items":[{"name":"блюд","grams":0,"kcal":0,"protein":0,"fat":0,"carbs":0}],"kcal":0,"protein":0,"fat":0,"carbs":0}. Числа — суммарно по всем видимым блюдам; если порции не ясны — бери средние.' },
+            { role: 'user', content: [
+              { type: 'text', text: 'Определи калорийность еды на этом фото.' },
+              { type: 'image_url', image_url: { url: dataUrl } },
+            ] },
+          ],
+        }),
+      });
+      if (!res.ok) throw new Error('API ' + res.status + ': ' + (await res.text()).slice(0, 160));
+      data = await res.json();
+    } catch (e: any) {
+      if (e?.name === 'AbortError') throw new Error('ИИ не ответил за ' + LIMIT + 'с. Увеличь таймаут в настройках.');
+      if (e instanceof TypeError) throw new Error('Сеть/CORS блокирует запрос из браузера.');
+      throw e;
+    } finally {
+      clearTimeout(timer);
+      if (tick) clearInterval(tick);
+    }
+    const msg = data?.choices?.[0]?.message || {};
+    const content = (msg.content || msg.reasoning || '').toString();
+    const raw = this.extractJson(content);
+    const items: FoodItem[] = (raw.items || []).map((i: any) => ({ name: i.name, grams: i.grams ?? null, kcal: Math.round(i.kcal || 0), p: +(i.protein || 0).toFixed(1), f: +(i.fat || 0).toFixed(1), c: +(i.carbs || 0).toFixed(1) }));
+    const sum = (k: keyof FoodItem) => items.reduce((a, b) => a + ((b[k] as number) || 0), 0);
+    return {
+      items,
+      kcal: raw.kcal != null ? Math.round(raw.kcal) : Math.round(sum('kcal')),
+      p: raw.protein != null ? +raw.protein.toFixed(1) : +sum('p').toFixed(1),
+      f: raw.fat != null ? +raw.fat.toFixed(1) : +sum('f').toFixed(1),
+      c: raw.carbs != null ? +raw.carbs.toFixed(1) : +sum('c').toFixed(1),
+      source: 'ai',
+    };
+  }
+
   private extractJson(s: string): any {
     if (!s) throw new Error('пустой ответ ИИ (модель не вернула content)');
     try { return JSON.parse(s); } catch { /* */ }
@@ -167,7 +219,7 @@ export class Estimate {
     return out;
   }
 
-  newEntry(text: string, est: EstimateResult, note?: string): Entry {
-    return { id: Date.now(), ts: Date.now(), text, ...est, note };
+  newEntry(text: string, est: EstimateResult, note?: string, image?: string): Entry {
+    return { id: Date.now(), ts: Date.now(), text, ...est, note, ...(image ? { image } : {}) };
   }
 }
