@@ -60,14 +60,14 @@ const MODELS = [
         </div>
         @if (cloudMsg()) { <p class="sub" [class.ok]="cloudOk()" [class.bad]="!cloudOk()">{{ cloudMsg() }}</p> }
 
-        <h4 class="sect">Перенос настроек (QR)</h4>
-        <p class="sub" style="margin:0">QR содержит все настройки вместе с ключами — это полный бэкап. Отсканируй его на другом устройстве.</p>
+        <h4 class="sect">Аккаунт по QR</h4>
+        <p class="sub" style="margin:0">QR кодирует твоё имя и настройки (вместе с API-ключом и облаком). Отсканируй его на другом устройстве, чтобы войти в этот аккаунт и подтянуть заметки из облака.</p>
         <div class="wrap">
-          <p-button label="Показать QR" icon="pi pi-qrcode" size="small" severity="secondary" [loading]="qrBusy()" (onClick)="showQr()" />
-          <p-button label="Сканировать камерой" icon="pi pi-camera" size="small" (onClick)="startScan()" />
+          <p-button label="Показать свой QR" icon="pi pi-qrcode" size="small" severity="secondary" [loading]="qrBusy()" (onClick)="showQr()" />
+          <p-button label="Войти по QR" icon="pi pi-camera" size="small" (onClick)="startScan()" />
         </div>
         @if (qrDataUrl()) {
-          <div class="qr-box"><img [src]="qrDataUrl()" alt="QR-код настроек" /></div>
+          <div class="qr-box"><img [src]="qrDataUrl()" alt="QR-код аккаунта" /></div>
         }
 
         <h4 class="sect">Заметки</h4>
@@ -177,11 +177,11 @@ export class Settings implements OnDestroy {
     });
   }
 
-  // ---- QR ----
+  // ---- QR: вход в аккаунт ----
   async showQr() {
     this.qrBusy.set(true);
     try {
-      this.qrDataUrl.set(await this.qr.generateDataUrl(this.store.settings()));
+      this.qrDataUrl.set(await this.qr.generateAccountDataUrl(this.store.userName(), this.store.settings()));
     } catch (e: any) {
       this.msg.add({ severity: 'error', summary: 'QR', detail: e?.message || String(e), life: 3000 });
     } finally { this.qrBusy.set(false); }
@@ -207,12 +207,34 @@ export class Settings implements OnDestroy {
     }
   }
 
-  private handleScan(text: string) {
-    const cfg = this.qr.parseConfig(text);
-    if (!cfg) { this.scanError.set('Это не QR-код с настройками приложения'); return; }
+  private async handleScan(text: string) {
+    const acc = this.qr.parseAccount(text);
+    if (!acc) { this.scanError.set('Это не QR-код аккаунта приложения'); return; }
     void this.closeScan();
-    this.applyConfig(cfg);
-    this.msg.add({ severity: 'success', summary: 'Настройки импортированы', detail: 'Конфиг из QR применён.', life: 3000 });
+    this.applyConfig(acc.settings);
+    if (acc.userName) this.store.setUserName(acc.userName);
+    this.open.set(false);
+    const s = this.store.settings();
+    const who = acc.userName ? '«' + acc.userName + '»' : 'текущий';
+    try {
+      if (s.cloudEnabled && s.cloudBinId && s.cloudKey) {
+        const r = await this.cloud.pull();
+        this.msg.add({
+          severity: r.ok ? 'success' : 'warn',
+          summary: 'Вход в аккаунт ' + who,
+          detail: r.ok ? r.message : 'Настройки применены, но облако не подтянулось: ' + r.message,
+          life: 5000,
+        });
+      } else {
+        this.msg.add({
+          severity: 'success', summary: 'Вход в аккаунт ' + who,
+          detail: 'Настройки применены. Заметки подтянутся, если в аккаунте было включено облако.',
+          life: 5000,
+        });
+      }
+    } catch (e: any) {
+      this.msg.add({ severity: 'warn', summary: 'Вход выполнен', detail: e?.message || String(e), life: 5000 });
+    }
   }
 
   private applyConfig(s: Partial<AppSettings>) {
