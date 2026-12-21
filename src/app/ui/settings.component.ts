@@ -13,6 +13,7 @@ import { Store } from '../services/store.service';
 import { CloudSync } from '../services/cloud-sync.service';
 import { QrService } from '../services/qr.service';
 import { Entry, Settings as AppSettings } from '../models';
+import { APP_VERSION } from '../version';
 
 const MODELS = [
   { label: 'Qwen4 35B A3B (быстро, дешёво)', value: 'qwen4-35b-a3b' },
@@ -78,6 +79,15 @@ const MODELS = [
           <input #fileInput type="file" accept="application/json" hidden (change)="onImportFile($event)" />
           <p-button label="Очистить все" icon="pi pi-trash" size="small" severity="danger" (onClick)="clearEntries()" />
         </div>
+
+        <h4 class="sect">Аккаунт</h4>
+        <div class="between account-row">
+          <div>
+            <div class="account-user"><span class="pi pi-user"></span> {{ currentUser() || 'гость' }}</div>
+            <p class="sub">Версия приложения {{ appVersion }}</p>
+          </div>
+          <p-button label="Выйти" icon="pi pi-sign-out" severity="danger" [text]="true" size="small" (onClick)="logout()" />
+        </div>
       </div>
       <ng-template pTemplate="footer">
         <p-button label="Отмена" severity="secondary" text (onClick)="open.set(false)" />
@@ -107,6 +117,9 @@ const MODELS = [
     .wrap{display:flex;gap:8px;flex-wrap:wrap}
     .sub{color:var(--muted);font-size:12px;margin:2px 0 0}
     .sub.ok{color:var(--accent)} .sub.bad{color:var(--danger)}
+    .account-row{margin-top:4px}
+    .account-user{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+    .account-user .pi{color:var(--accent)}
     .qr-box{display:flex;justify-content:center;padding:8px}
     .qr-box img{width:220px;height:220px;border-radius:10px;background:#fff;padding:6px}
     .scan-overlay{position:fixed;inset:0;z-index:1200;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -133,6 +146,14 @@ export class Settings implements OnDestroy {
   qrBusy = signal(false);
   scanOpen = signal(false);
   scanError = signal('');
+
+  readonly appVersion = APP_VERSION;
+  readonly currentUser = this.store.userName;
+
+  logout() {
+    this.open.set(false);
+    this.store.setUserName(null);
+  }
 
   isKnownModel() { return this.models.some(m => m.value === this.form.model); }
 
