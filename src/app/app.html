@@ -99,11 +99,17 @@
   }
 } @else {
   <div class="login-screen">
-    <p-card class="login-card">
-      <h2 class="login-title"><span class="pi pi-sun"></span> Калории <span style="color:var(--accent)">ИИ</span></h2>
-      <p class="sub" style="text-align:center">Введите имя — оно сохранится в этом браузере и будет показано в шапке.</p>
-      <input pInputText [(ngModel)]="loginName" placeholder="Ваше имя" (keydown.enter)="login()" style="width:100%;margin:14px 0 10px" />
+    <div class="login-glow" aria-hidden="true"></div>
+    <div class="login-card">
+      <div class="login-logo"><span class="pi pi-apple"></span></div>
+      <h1 class="login-title">Калории <span>ИИ</span></h1>
+      <p class="login-tagline">Дневник питания с умной оценкой калорийности по тексту и фото</p>
+      <div class="login-field">
+        <span class="pi pi-user login-field-icon" aria-hidden="true"></span>
+        <input type="text" autocomplete="name" enterkeyhint="go" [(ngModel)]="loginName" placeholder="Твоё имя" (keydown.enter)="login()" />
+      </div>
       <p-button label="Войти" icon="pi pi-sign-in" styleClass="login-btn" [disabled]="!loginName().trim()" (onClick)="login()" />
-    </p-card>
+      <p class="login-hint"><span class="pi pi-lock"></span> Данные хранятся только в этом браузере</p>
+    </div>
   </div>
 }

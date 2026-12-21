@@ -28,7 +28,6 @@ import { Entry } from '../models';
             <p-tag severity="secondary" [rounded]="true">Б {{ entry().p }}</p-tag>
             <p-tag severity="secondary" [rounded]="true">Ж {{ entry().f }}</p-tag>
             <p-tag severity="secondary" [rounded]="true">У {{ entry().c }}</p-tag>
-            <p-tag [severity]="srcSev()" [rounded]="true"><span [class]="'pi ' + srcIcon()"></span>&nbsp;{{ srcLabel() }}</p-tag>
           </div>
           <div class="head-act">
             <p-button icon="pi pi-ellipsis-v" [text]="true" severity="secondary" (onClick)="menu.toggle($event)" />
@@ -71,8 +70,5 @@ export class EntryItem {
     { label: 'Удалить', icon: 'pi pi-trash', command: () => this.del.emit(this.entry().id) },
   ]);
 
-  srcIcon(): string { return { ai: 'pi-bot', local: 'pi-book', manual: 'pi-pencil' }[this.entry().source] || 'pi-info'; }
-  srcLabel(): string { return { ai: 'ИИ', local: 'словарь', manual: 'вручную' }[this.entry().source] || ''; }
-  srcSev(): any { return { ai: 'info', local: 'warn', manual: 'secondary' }[this.entry().source] || 'secondary'; }
   time(): string { return new Date(this.entry().ts).toLocaleString('ru', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 }
