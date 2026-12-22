@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
@@ -6,10 +6,6 @@ import { MenuModule } from 'primeng/menu';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { MenuItem } from 'primeng/api';
 import { Entry } from '../models';
-import { Store } from '../services/store.service';
-import { CloudSync } from '../services/cloud-sync.service';
-
-type SyncState = 'off' | 'syncing' | 'pending' | 'synced' | 'error';
 
 @Component({
   selector: 'app-entry-item',
@@ -48,9 +44,6 @@ type SyncState = 'off' | 'syncing' | 'pending' | 'synced' | 'error';
 
         <div class="entry-foot">
           <span class="sub entry-time"><span class="pi pi-clock"></span> {{ time() }}</span>
-          <span class="sync {{ syncState() }}" [title]="syncTitle()">
-            <span class="pi {{ syncIcon() }}" [class.spin-icon]="syncState() === 'syncing'"></span>{{ syncText() }}
-          </span>
         </div>
       </div>
     </p-card>
@@ -65,20 +58,9 @@ type SyncState = 'off' | 'syncing' | 'pending' | 'synced' | 'error';
     .entry-text{margin:10px 0 6px;white-space:pre-wrap;color:var(--soft);font-size:14px}
     .entry-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
     .entry-time{display:inline-flex;align-items:center;gap:6px}
-    .sync{display:inline-flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
-    .sync.synced{color:var(--accent)}
-    .sync.pending{color:var(--warn)}
-    .sync.syncing{color:var(--accent2)}
-    .sync.error{color:var(--danger)}
-    .sync.off{color:var(--muted)}
-    .spin-icon{animation:spinIcon 1s linear infinite}
-    @keyframes spinIcon{to{transform:rotate(360deg)}}
   `],
 })
 export class EntryItem {
-  private store = inject(Store);
-  private cloud = inject(CloudSync);
-
   readonly entry = input.required<Entry>();
   readonly busy = input<boolean>(false);
   readonly edit = output<Entry>();
@@ -91,43 +73,6 @@ export class EntryItem {
     { separator: true },
     { label: 'Удалить', icon: 'pi pi-trash', command: () => this.del.emit(this.entry().id) },
   ]);
-
-  readonly syncState = computed<SyncState>(() => {
-    const s = this.store.settings();
-    if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return 'off';
-    if (this.cloud.error()) return 'error';
-    if (this.cloud.syncing()) return 'syncing';
-    if (this.store.isPending(this.entry().id)) return 'pending';
-    return 'synced';
-  });
-
-  syncIcon(): string {
-    switch (this.syncState()) {
-      case 'synced': return 'pi-check-circle';
-      case 'pending': return 'pi-hourglass';
-      case 'syncing': return 'pi-spinner';
-      case 'error': return 'pi-exclamation-triangle';
-      default: return 'pi-cloud';
-    }
-  }
-  syncText(): string {
-    switch (this.syncState()) {
-      case 'synced': return 'синхронизировано';
-      case 'pending': return 'не синхронизировано';
-      case 'syncing': return 'синхронизация…';
-      case 'error': return 'ошибка синхронизации';
-      default: return 'локально';
-    }
-  }
-  syncTitle(): string {
-    switch (this.syncState()) {
-      case 'error': return 'Ошибка синхронизации: ' + this.cloud.error();
-      case 'off': return 'Облако выключено — запись сохраняется только на этом устройстве';
-      case 'synced': { const t = this.cloud.lastSync(); return t ? 'Синхронизировано в ' + new Date(t).toLocaleTimeString('ru') : 'Синхронизировано'; }
-      case 'pending': return 'Ещё не отправлено в облако';
-      default: return 'Идёт синхронизация…';
-    }
-  }
 
   time(): string { return new Date(this.entry().ts).toLocaleString('ru', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 }

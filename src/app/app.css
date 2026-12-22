@@ -8,7 +8,8 @@
 .head-actions{flex:0 0 auto;align-items:center;display:flex;gap:8px;flex-wrap:nowrap;margin-left:auto}
 .user-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .user-chip .pi{color:var(--accent)}
-.sync-chip{display:inline-flex;align-items:center;justify-content:center;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:7px 10px;font-size:13px;cursor:pointer;flex:0 0 auto;line-height:1}
+.sync-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;flex:0 0 auto;line-height:1;max-width:200px}
+.sync-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sync-chip.synced{color:var(--accent)}
 .sync-chip.pending{color:var(--warn)}
 .sync-chip.syncing{color:var(--accent2)}
