@@ -22,6 +22,12 @@
 .sync-chip.off{color:var(--muted)}
 .spin-icon{animation:spinIcon 1s linear infinite}
 @keyframes spinIcon{to{transform:rotate(360deg)}}
+/* ровный CSS-спиннер (вместо вращающейся иконки шрифта) */
+.sync-spinner{
+  width:14px;height:14px;flex:0 0 auto;border-radius:50%;
+  border:2px solid currentColor;border-top-color:transparent;
+  animation:spinIcon .8s linear infinite;
+}
 .login-screen{
   min-height:100vh; min-height:100dvh;
   display:flex; align-items:center; justify-content:center;

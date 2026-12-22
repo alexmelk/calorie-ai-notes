@@ -4,7 +4,8 @@
       <h1><span class="pi pi-sun"></span> Калории <span style="color:var(--accent)">ИИ</span></h1>
       <div class="head-actions">
         <span class="sync-chip {{ cloudState() }}" (click)="toggleSettings()" [title]="cloudTitle()" [attr.aria-label]="cloudTitle()">
-          <span class="pi {{ cloudIcon() }}" [class.spin-icon]="cloudState() === 'syncing'"></span><span class="sync-text">{{ cloudText() }}</span>
+          @if (cloudState() === 'syncing') { <span class="sync-spinner" aria-hidden="true"></span> }
+          @else { <span class="pi {{ cloudIcon() }}"></span> }<span class="sync-text">{{ cloudText() }}</span>
         </span>
         <span class="user-chip"><span class="pi pi-user"></span> {{ userName() }}</span>
         <p-button icon="pi pi-cog" label="Настройки" [text]="true" severity="secondary" (onClick)="toggleSettings()" />
