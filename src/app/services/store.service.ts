@@ -29,6 +29,8 @@ export class Store {
   readonly entries = signal<Entry[]>([]);
   readonly settings = signal<Settings>(this.readCfg());
   readonly theme = signal<Theme>(this.readTheme());
+  /** ID удалённых записей («надгробные метки») — чтобы удаления не «воскресали» при синхронизации. */
+  readonly deletedIds = signal<Set<number>>(this.readDeleted());
 
   constructor() {
     this.migrateLegacyEntries();
@@ -71,6 +73,7 @@ export class Store {
     } catch { /* no storage */ }
     this.migrateLegacyEntries();
     this.entries.set(this.readEntries());
+    this.deletedIds.set(this.readDeleted());
   }
 
   readonly today = computed(() => this.entries().filter(e => dayKey(e.ts) === dayKey(Date.now())));
@@ -94,18 +97,29 @@ export class Store {
 
   remove(id: number) {
     this.entries.update(list => list.filter(x => x.id !== id));
-    this.persist();
+    this.deletedIds.update(s => { const n = new Set(s); n.add(id); return n; });
+    this.persist(); this.persistDeleted();
   }
 
   clear() {
+    this.deletedIds.update(s => { const n = new Set(s); this.entries().forEach(e => n.add(e.id)); return n; });
     this.entries.set([]);
-    this.persist();
+    this.persist(); this.persistDeleted();
   }
 
   replaceAll(list: Entry[]) {
     this.entries.set(list);
     this.persist();
   }
+
+  /** Применяет синхронизированное состояние из облака (записи + метки удалений). */
+  applyCloud(entries: Entry[], deleted: number[]) {
+    this.entries.set(entries);
+    this.deletedIds.set(new Set(deleted));
+    this.persist(); this.persistDeleted();
+  }
+
+  getDeletedArr(): number[] { return [...this.deletedIds()]; }
 
   saveSettings(s: Settings) {
     this.settings.set(s);
@@ -141,6 +155,15 @@ export class Store {
   }
   private persist() {
     try { localStorage.setItem(this.entriesKey(), JSON.stringify(this.entries())); } catch { /* no storage */ }
+  }
+  private deletedKey(): string {
+    return `calorie-angular-deleted-v3-${this.userTag()}`;
+  }
+  private readDeleted(): Set<number> {
+    try { const v = JSON.parse(localStorage.getItem(this.deletedKey()) || '[]'); return new Set(Array.isArray(v) ? v : []); } catch { return new Set(); }
+  }
+  private persistDeleted() {
+    try { localStorage.setItem(this.deletedKey(), JSON.stringify([...this.deletedIds()])); } catch { /* no storage */ }
   }
   private readCfg(): Settings {
     try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}') }; }

@@ -5,6 +5,7 @@ import { Store } from './store.service';
 const API = 'https://api.jsonbin.io/v3';
 
 export interface CloudResult { ok: boolean; message: string; }
+interface RemoteState { entries: Entry[]; deleted: number[]; }
 
 @Injectable({ providedIn: 'root' })
 export class CloudSync {
@@ -28,39 +29,56 @@ export class CloudSync {
     return r.json();
   }
 
-  /** Создаёт новый bin и возвращает его id. */
-  async createBin(entries: Entry[]): Promise<string> {
-    const data = await this.request(`${API}/b`, {
-      method: 'POST',
-      headers: this.headers(),
-      body: JSON.stringify({ entries }),
-    });
-    const id = data?.metadata?.id;
-    if (!id) throw new Error('Не удалось создать bin (нет id в ответе).');
-    return id as string;
-  }
-
-  /** Записывает состояние в существующий bin. */
-  async save(entries: Entry[]): Promise<void> {
-    const binId = this.store.settings().cloudBinId.trim();
-    if (!binId) throw new Error('Нет ID bin — сначала создай его.');
-    await this.request(`${API}/b/${binId}`, {
-      method: 'PUT',
-      headers: this.headers(),
-      body: JSON.stringify({ entries }),
-    });
-    this.lastSync.set(Date.now());
-  }
-
-  /** Читает записи из bin. */
-  async load(): Promise<Entry[]> {
+  private async loadRemote(): Promise<RemoteState> {
     const binId = this.store.settings().cloudBinId.trim();
     if (!binId) throw new Error('Нет ID bin.');
     const data = await this.request(`${API}/b/${binId}/latest`, { method: 'GET', headers: this.headers() });
     const rec = data?.record;
-    if (rec && Array.isArray(rec.entries)) return rec.entries as Entry[];
-    if (Array.isArray(rec)) return rec as Entry[];
-    return [];
+    const entries: Entry[] = Array.isArray(rec?.entries) ? rec.entries : (Array.isArray(rec) ? rec : []);
+    const deleted: number[] = Array.isArray(rec?.deleted) ? rec.deleted : [];
+    return { entries, deleted };
+  }
+
+  private async writeRemote(entries: Entry[], deleted: number[]): Promise<void> {
+    const binId = this.store.settings().cloudBinId.trim();
+    if (!binId) throw new Error('Нет ID bin.');
+    await this.request(`${API}/b/${binId}`, { method: 'PUT', headers: this.headers(), body: JSON.stringify({ entries, deleted }) });
+    this.lastSync.set(Date.now());
+  }
+
+  /** Слияние локального и удалённого состояния с облаком. Локальные записи приоритетнее при одинаковых id. */
+  private merge(remote: RemoteState): { entries: Entry[]; deleted: number[] } {
+    const deleted = new Set<number>([...remote.deleted, ...this.store.getDeletedArr()]);
+    const map = new Map<number, Entry>();
+    for (const e of remote.entries) map.set(e.id, e);
+    for (const e of this.store.entries()) map.set(e.id, e);
+    const entries = [...map.values()].filter(e => !deleted.has(e.id));
+    return { entries, deleted: [...deleted] };
+  }
+
+  /**
+   * Безопасная отправка в облако: сливает данные с облаком, поэтому НЕ теряются записи
+   * с других устройств. Локальные данные не изменяет (чтобы не запустить цикл автосинхронизации).
+   */
+  async push(): Promise<void> {
+    const binId = this.store.settings().cloudBinId.trim();
+    if (!binId) return;
+    let remote: RemoteState = { entries: [], deleted: [] };
+    try { remote = await this.loadRemote(); } catch { /* облако недоступно — запишем текущее состояние */ }
+    const merged = this.merge(remote);
+    await this.writeRemote(merged.entries, merged.deleted);
+  }
+
+  /** Создать bin и вернуть его id. */
+  private async createBin(): Promise<string> {
+    const data = await this.request(`${API}/b`, {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({ entries: this.store.entries(), deleted: this.store.getDeletedArr() }),
+    });
+    const id = data?.metadata?.id;
+    if (!id) throw new Error('Не удалось создать bin (нет id в ответе).');
+    return id as string;
   }
 
   /** Первый запуск: если облако пустое — залить текущие заметки, иначе слить облако в локальные. */
@@ -69,18 +87,16 @@ export class CloudSync {
     if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return { ok: false, message: 'off' };
     this.syncing.set(true);
     try {
-      const remote = await this.load();
-      if (remote.length === 0 && this.store.entries().length > 0) {
-        await this.save(this.store.entries());
-        this.lastSync.set(Date.now());
+      let remote: RemoteState = { entries: [], deleted: [] };
+      try { remote = await this.loadRemote(); } catch { remote = { entries: [], deleted: [] }; }
+      if (remote.entries.length === 0 && this.store.entries().length > 0) {
+        await this.push();
         return { ok: true, message: `Сохранено ${this.store.entries().length} заметок в облако.` };
       }
-      const map = new Map<number, Entry>();
-      for (const e of this.store.entries()) map.set(e.id, e);
-      for (const e of remote) map.set(e.id, e);
-      this.store.replaceAll([...map.values()].sort((a, b) => b.ts - a.ts));
+      const merged = this.merge(remote);
+      this.store.applyCloud(merged.entries, merged.deleted);
       this.lastSync.set(Date.now());
-      return { ok: true, message: `Синхронизировано (${remote.length} из облака).` };
+      return { ok: true, message: `Синхронизировано: ${merged.entries.length} записей.` };
     } catch (e: any) {
       return { ok: false, message: e?.message || String(e) };
     } finally {
@@ -88,18 +104,17 @@ export class CloudSync {
     }
   }
 
-  /** Полный цикл: создать bin (если нет) и загрузить туда текущие заметки. */
+  /** Ручная отправка: создать bin (если нет) и безопасно записать текущие заметки. */
   async pushCurrent(): Promise<CloudResult> {
     if (!this.store.settings().cloudKey.trim()) return { ok: false, message: 'Укажи API-ключ JSON-bin в настройках.' };
     this.syncing.set(true);
     try {
       let binId = this.store.settings().cloudBinId.trim();
       if (!binId) {
-        binId = await this.createBin(this.store.entries());
+        binId = await this.createBin();
         this.store.saveSettings({ ...this.store.settings(), cloudBinId: binId, cloudEnabled: true });
-      } else {
-        await this.save(this.store.entries());
       }
+      await this.push();
       return { ok: true, message: binId };
     } catch (e: any) {
       return { ok: false, message: e?.message || String(e) };
@@ -108,19 +123,16 @@ export class CloudSync {
     }
   }
 
-  /** Скачать из облака и заменить локальные записи (слияние по id). */
+  /** Ручное скачивание: слить облако в локальные (безопасно, ничего не теряя). */
   async pull(): Promise<CloudResult> {
     if (!this.store.settings().cloudBinId.trim()) return { ok: false, message: 'Нет ID bin.' };
     this.syncing.set(true);
     try {
-      const remote = await this.load();
-      const map = new Map<number, Entry>();
-      for (const e of this.store.entries()) map.set(e.id, e);
-      for (const e of remote) map.set(e.id, e);
-      const merged = [...map.values()].sort((a, b) => b.ts - a.ts);
-      this.store.replaceAll(merged);
+      const remote = await this.loadRemote();
+      const merged = this.merge(remote);
+      this.store.applyCloud(merged.entries, merged.deleted);
       this.lastSync.set(Date.now());
-      return { ok: true, message: `Загружено ${remote.length} записей.` };
+      return { ok: true, message: `Синхронизировано: ${merged.entries.length} записей.` };
     } catch (e: any) {
       return { ok: false, message: e?.message || String(e) };
     } finally {

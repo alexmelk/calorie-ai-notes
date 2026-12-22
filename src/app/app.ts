@@ -52,7 +52,7 @@ export class App implements OnDestroy {
       this.store.entries(); // триггер
       if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return;
       if (this.pushTimer) clearTimeout(this.pushTimer);
-      this.pushTimer = setTimeout(() => this.cloud.save(this.store.entries()), 2000);
+      this.pushTimer = setTimeout(() => this.cloud.push(), 2000);
     });
   }
 
