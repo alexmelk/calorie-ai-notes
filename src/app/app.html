@@ -111,7 +111,10 @@
         <input type="text" autocomplete="name" enterkeyhint="go" [(ngModel)]="loginName" placeholder="Твоё имя" (keydown.enter)="login()" />
       </div>
       <p-button label="Войти" icon="pi pi-sign-in" styleClass="login-btn" [disabled]="!loginName().trim()" (onClick)="login()" />
+      <div class="login-or"><span>или</span></div>
+      <p-button label="Войти по QR" icon="pi pi-qrcode" styleClass="login-btn login-btn-qr" severity="secondary" outlined [loading]="qrBusy()" (onClick)="qrLoginOpen.set(true)" />
       <p class="login-hint"><span class="pi pi-lock"></span> Данные хранятся только в этом браузере</p>
     </div>
   </div>
+  <app-qr-scan [active]="qrLoginOpen()" (scanned)="onQrScanned($event)" (closed)="qrLoginOpen.set(false)" />
 }

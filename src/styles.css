@@ -81,6 +81,10 @@ textarea.p-component,
 h1,h2,h3,strong,.p-card-title{ overflow-wrap:anywhere }
 /* диалоги: скролл только вертикальный, без горизонтального переполнения */
 .p-dialog-content{ overflow-x:hidden }
+/* диалог всегда влезает в экран: шапка и футер с кнопками видны, контент прокручивается */
+.p-dialog{ display:flex; flex-direction:column; max-height:92dvh }
+.p-dialog-content{ flex:1 1 auto; min-height:0; overflow-y:auto }
+.p-dialog-footer{ flex:0 0 auto; padding-bottom:max(0px, env(safe-area-inset-bottom)) }
 /* центрирование надписи в select-фильтре «Сегодня/Все» */
 .filter-select .p-select-label{
   display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important;

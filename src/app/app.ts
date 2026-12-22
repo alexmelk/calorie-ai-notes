@@ -19,11 +19,13 @@ import { Calendar } from './ui/calendar.component';
 import { Stats } from './ui/stats.component';
 import { Settings } from './ui/settings.component';
 import { EditModal } from './ui/edit-modal.component';
+import { QrScanComponent } from './ui/qr-scan.component';
+import { QrService } from './services/qr.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, CardModule, ButtonModule, TextareaModule, ProgressBarModule, TagModule, SelectModule, ToastModule, Settings, EntryItem, EditModal, Calendar, Stats],
+  imports: [FormsModule, CardModule, ButtonModule, TextareaModule, ProgressBarModule, TagModule, SelectModule, ToastModule, Settings, EntryItem, EditModal, Calendar, Stats, QrScanComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -33,9 +35,24 @@ export class App implements OnDestroy {
   private estimate = inject(Estimate);
   private cloud = inject(CloudSync);
   private msg = inject(MessageService);
+  private qr = inject(QrService);
   private settingsCmp = viewChild(Settings);
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private pulledOnce = false;
+
+  readonly qrLoginOpen = signal(false);
+  readonly qrBusy = signal(false);
+
+  async onQrScanned(text: string) {
+    this.qrBusy.set(true);
+    try {
+      const r = await this.qr.loginWithAccount(text);
+      this.qrLoginOpen.set(false);
+      this.toast(r.ok ? 'success' : 'error', 'Вход по QR', r.message);
+    } finally {
+      this.qrBusy.set(false);
+    }
+  }
 
   constructor() {
     // Первый запуск: подтянуть из облака / залить текущие заметки, если облако пустое.
