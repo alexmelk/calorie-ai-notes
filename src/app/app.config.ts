@@ -3,7 +3,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
 import { definePreset } from '@primeuix/themes';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 
 // Emerald-палитра (Tailwind green) в качестве primary вместо индиго по умолчанию в Aura.
 const EmeraldAura = definePreset(Aura, {
@@ -39,6 +39,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideAnimations(),
     MessageService,
+    ConfirmationService,
     providePrimeNG({
       ...(PRIMENG_LICENSE ? { license: PRIMENG_LICENSE } : {}),
       theme: {

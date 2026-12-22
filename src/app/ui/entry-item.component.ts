@@ -58,9 +58,9 @@ type SyncState = 'off' | 'syncing' | 'pending' | 'synced' | 'error';
   styles: [`
     :host{display:block;margin-bottom:12px}
     .entry-card ::ng-deep .p-card-body{padding:14px 16px}
-    .entry-head{align-items:flex-start;gap:8px;flex-wrap:nowrap}
+    .entry-head{align-items:center;gap:8px;flex-wrap:nowrap}
     .head-tags{flex:1 1 auto;min-width:0;flex-wrap:wrap}
-    .head-act{flex:0 0 auto;display:flex;align-items:flex-start}
+    .head-act{flex:0 0 auto;display:flex;align-items:center}
     .entry-photo{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:8px 0}
     .entry-text{margin:10px 0 6px;white-space:pre-wrap;color:var(--soft);font-size:14px}
     .entry-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}

@@ -7,6 +7,8 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { TagModule } from 'primeng/tag';
 import { SelectModule } from 'primeng/select';
 import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { MessageService } from 'primeng/api';
 import { Entry } from './models';
 import { Estimate, EstimateResult } from './services/estimate.service';
@@ -25,7 +27,7 @@ import { QrService } from './services/qr.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, CardModule, ButtonModule, TextareaModule, ProgressBarModule, TagModule, SelectModule, ToastModule, Settings, EntryItem, EditModal, Calendar, Stats, QrScanComponent],
+  imports: [FormsModule, CardModule, ButtonModule, TextareaModule, ProgressBarModule, TagModule, SelectModule, ToastModule, ConfirmDialogModule, Settings, EntryItem, EditModal, Calendar, Stats, QrScanComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -35,6 +37,7 @@ export class App implements OnDestroy {
   private estimate = inject(Estimate);
   private cloud = inject(CloudSync);
   private msg = inject(MessageService);
+  private confirmService = inject(ConfirmationService);
   private qr = inject(QrService);
   private settingsCmp = viewChild(Settings);
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -229,7 +232,29 @@ export class App implements OnDestroy {
     }
   }
 
-  remove(id: number) { this.store.remove(id); }
+  remove(id: number) {
+    this.confirmService.confirm({
+      message: 'Удалить эту заметку?',
+      header: 'Подтверждение',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Удалить',
+      rejectLabel: 'Отмена',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => { this.store.remove(id); this.toast('success', 'Удалено', 'Заметка удалена.'); },
+    });
+  }
+
+  clearAll() {
+    this.confirmService.confirm({
+      message: 'Удалить ВСЕ заметки? Это действие нельзя отменить.',
+      header: 'Очистка всех заметок',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Удалить всё',
+      rejectLabel: 'Отмена',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => { this.store.clear(); this.toast('success', 'Очищено', 'Все заметки удалены.'); },
+    });
+  }
   edit(e: Entry) { this.editing.set(e); }
 
   async recalc(e: Entry) {

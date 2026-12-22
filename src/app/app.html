@@ -3,8 +3,8 @@
     <div class="page-head">
       <h1><span class="pi pi-sun"></span> Калории <span style="color:var(--accent)">ИИ</span></h1>
       <div class="head-actions">
-        <span class="sync-chip {{ cloudState() }}" (click)="toggleSettings()" [title]="cloudTitle()">
-          <span class="pi {{ cloudIcon() }}" [class.spin-icon]="cloudState() === 'syncing'"></span><span class="sync-text">{{ cloudText() }}</span>
+        <span class="sync-chip {{ cloudState() }}" (click)="toggleSettings()" [title]="cloudTitle()" [attr.aria-label]="cloudTitle()">
+          <span class="pi {{ cloudIcon() }}" [class.spin-icon]="cloudState() === 'syncing'"></span>
         </span>
         <span class="user-chip"><span class="pi pi-user"></span> {{ userName() }}</span>
         <p-button icon="pi pi-cog" label="Настройки" [text]="true" severity="secondary" (onClick)="toggleSettings()" />
@@ -98,6 +98,7 @@
   </div>
 
   <p-toast position="top-right" />
+  <p-confirm-dialog [style]="{ width: 'min(420px, 92vw)' }" />
 
   @if (editing(); as e) {
     <app-edit-modal [entry]="e" (saved)="saveEdit($event)" (close)="closeEdit()" />
