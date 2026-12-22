@@ -10,6 +10,11 @@
 .user-chip .pi{color:var(--accent)}
 .sync-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;flex:0 0 auto;line-height:1;max-width:200px}
 .sync-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* на мобильном — только иконка, чтобы всё влезало в шапку */
+@media (max-width:640px){
+  .sync-chip{padding:7px 9px;min-width:0}
+  .sync-chip .sync-text{display:none}
+}
 .sync-chip.synced{color:var(--accent)}
 .sync-chip.pending{color:var(--warn)}
 .sync-chip.syncing{color:var(--accent2)}
