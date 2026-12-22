@@ -22,8 +22,8 @@ import { dayKey, shiftDays } from '../utils/date.util';
         </div>
         <div class="delta-sub">по сравнению со вчера</div>
         <div class="compare-vals">
-          <div class="cv"><span class="cv-l">Сегодня</span><b class="cv-v">{{ today() }}</b></div>
           <div class="cv"><span class="cv-l">Вчера</span><b class="cv-v">{{ yesterday() }}</b></div>
+          <div class="cv"><span class="cv-l">Сегодня</span><b class="cv-v">{{ today() }}</b></div>
         </div>
       </div>
 
