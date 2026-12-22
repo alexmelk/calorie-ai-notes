@@ -24,13 +24,22 @@ export class CloudSync {
   }
 
   private async request(url: string, init: RequestInit): Promise<any> {
-    const r = await fetch(url, init);
-    if (!r.ok) {
-      let msg = 'HTTP ' + r.status;
-      try { const t = await r.text(); if (t) msg += ': ' + t.slice(0, 160); } catch { /* */ }
-      throw new Error(msg);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000); // таймаут 15с — чтобы «зависшая» синхронизация не крутилась вечно
+    try {
+      const r = await fetch(url, { ...init, signal: ctrl.signal });
+      if (!r.ok) {
+        let msg = 'HTTP ' + r.status;
+        try { const t = await r.text(); if (t) msg += ': ' + t.slice(0, 160); } catch { /* */ }
+        throw new Error(msg);
+      }
+      return await r.json();
+    } catch (e: any) {
+      if (e?.name === 'AbortError') throw new Error('Облако не ответило за 15с (проверь интернет/ключ)');
+      throw e;
+    } finally {
+      clearTimeout(timer);
     }
-    return r.json();
   }
 
   private async loadRemote(): Promise<RemoteState> {

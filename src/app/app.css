@@ -5,10 +5,11 @@
 .seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
 .seg-btn{background:transparent;border:0;color:var(--muted);padding:6px 12px;font:inherit;font-size:13px;border-radius:8px;cursor:pointer;font-weight:600}
 .seg-btn.on{background:var(--accent);color:#04130a}
-.head-actions{flex:0 0 auto;align-items:center}
-.user-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}
+.head-actions{flex:0 0 auto;align-items:center;display:flex;gap:8px;flex-wrap:nowrap}
+.user-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .user-chip .pi{color:var(--accent)}
-.sync-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.sync-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;min-width:150px;flex:0 0 auto}
+.sync-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sync-chip.synced{color:var(--accent)}
 .sync-chip.pending{color:var(--warn)}
 .sync-chip.syncing{color:var(--accent2)}
