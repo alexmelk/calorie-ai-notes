@@ -63,12 +63,14 @@ export class CloudSync {
   /**
    * Безопасная отправка в облако: сливает данные с облаком, поэтому НЕ теряются записи
    * с других устройств. Локальные данные не изменяет (чтобы не запустить цикл автосинхронизации).
+   * Если облако недоступно — НЕ перезаписываем (чтобы случайно не oblить чужие данные).
    */
   async push(): Promise<void> {
     const binId = this.store.settings().cloudBinId.trim();
     if (!binId) return;
-    let remote: RemoteState = { entries: [], deleted: [] };
-    try { remote = await this.loadRemote(); } catch { /* облако недоступно — запишем текущее состояние */ }
+    let remote: RemoteState;
+    try { remote = await this.loadRemote(); }
+    catch { return; } // облако недоступно — пропускаем отправку, данные не пострадают
     const merged = this.merge(remote);
     await this.writeRemote(merged.entries, merged.deleted);
   }

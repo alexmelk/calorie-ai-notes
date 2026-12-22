@@ -115,9 +115,18 @@ export class Store {
 
   /** Применяет синхронизированное состояние из облака (записи + метки удалений). */
   applyCloud(entries: Entry[], deleted: number[]) {
-    this.entries.set(entries);
-    this.deletedIds.set(new Set(deleted));
-    this.persist(); this.persistDeleted();
+    // обновляем только если реально изменилось — чтобы лишний раз не триггерить отправку
+    const sig = (l: Entry[]) => l.map(e => `${e.id}:${e.modified ?? e.ts}:${e.kcal}`).join('|');
+    if (sig(this.entries()) !== sig(entries)) {
+      this.entries.set(entries);
+      this.persist();
+    }
+    const cur = this.deletedIds();
+    const next = new Set(deleted);
+    if (cur.size !== next.size || [...next].some(id => !cur.has(id))) {
+      this.deletedIds.set(next);
+      this.persistDeleted();
+    }
   }
 
   getDeletedArr(): number[] { return [...this.deletedIds()]; }

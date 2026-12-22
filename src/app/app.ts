@@ -40,6 +40,7 @@ export class App implements OnDestroy {
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private pulledOnce = false;
   private lastPullAt = 0;
+  private pullTimer: ReturnType<typeof setInterval> | null = null;
 
   /** При возврате в приложение (телефон/вкладка снова видны) тихо подтягиваем изменения из облака. */
   @HostListener('document:visibilitychange')
@@ -84,9 +85,16 @@ export class App implements OnDestroy {
       if (this.pushTimer) clearTimeout(this.pushTimer);
       this.pushTimer = setTimeout(() => this.cloud.push(), 2000);
     });
+    // Периодическое подтягивание, пока приложение видно — открытое устройство синхронизируется само.
+    this.pullTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      const s = this.store.settings();
+      if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return;
+      void this.cloud.pull();
+    }, 30000);
   }
 
-  ngOnDestroy() { if (this.pushTimer) clearTimeout(this.pushTimer); }
+  ngOnDestroy() { if (this.pushTimer) clearTimeout(this.pushTimer); if (this.pullTimer) clearInterval(this.pullTimer); }
 
   readonly inputText = signal('');
   readonly busy = signal(false);
