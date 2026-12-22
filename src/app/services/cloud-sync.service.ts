@@ -13,6 +13,10 @@ export class CloudSync {
 
   readonly syncing = signal(false);
   readonly lastSync = signal<number | null>(null);
+  readonly error = signal<string | null>(null);
+
+  private fail(e: any) { this.error.set(e?.message ? String(e.message) : String(e)); }
+  private ok() { this.error.set(null); }
 
   private headers(): Record<string, string> {
     const key = this.store.settings().cloudKey.trim();
@@ -70,9 +74,13 @@ export class CloudSync {
     if (!binId) return;
     let remote: RemoteState;
     try { remote = await this.loadRemote(); }
-    catch { return; } // облако недоступно — пропускаем отправку, данные не пострадают
-    const merged = this.merge(remote);
-    await this.writeRemote(merged.entries, merged.deleted);
+    catch (e) { this.fail(e); return; } // облако недоступно — пропускаем отправку, данные не пострадают
+    try {
+      const merged = this.merge(remote);
+      await this.writeRemote(merged.entries, merged.deleted);
+      this.store.markSynced();
+      this.ok();
+    } catch (e) { this.fail(e); }
   }
 
   /** Создать bin и вернуть его id. */
@@ -93,17 +101,19 @@ export class CloudSync {
     if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return { ok: false, message: 'off' };
     this.syncing.set(true);
     try {
-      let remote: RemoteState = { entries: [], deleted: [] };
-      try { remote = await this.loadRemote(); } catch { remote = { entries: [], deleted: [] }; }
+      const remote = await this.loadRemote();
       if (remote.entries.length === 0 && this.store.entries().length > 0) {
         await this.push();
+        this.ok();
         return { ok: true, message: `Сохранено ${this.store.entries().length} заметок в облако.` };
       }
       const merged = this.merge(remote);
       this.store.applyCloud(merged.entries, merged.deleted);
       this.lastSync.set(Date.now());
+      this.ok();
       return { ok: true, message: `Синхронизировано: ${merged.entries.length} записей.` };
     } catch (e: any) {
+      this.fail(e);
       return { ok: false, message: e?.message || String(e) };
     } finally {
       this.syncing.set(false);
@@ -138,8 +148,10 @@ export class CloudSync {
       const merged = this.merge(remote);
       this.store.applyCloud(merged.entries, merged.deleted);
       this.lastSync.set(Date.now());
+      this.ok();
       return { ok: true, message: `Синхронизировано: ${merged.entries.length} записей.` };
     } catch (e: any) {
+      this.fail(e);
       return { ok: false, message: e?.message || String(e) };
     } finally {
       this.syncing.set(false);

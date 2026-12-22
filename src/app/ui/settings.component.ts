@@ -67,6 +67,12 @@ const MODELS = [
           <p-button label="Загрузить из облака" icon="pi pi-cloud-download" severity="secondary" size="small" [loading]="cloud.syncing()" (onClick)="pull()" />
         </div>
         @if (cloudMsg()) { <p class="sub" [class.ok]="cloudOk()" [class.bad]="!cloudOk()">{{ cloudMsg() }}</p> }
+        @if (cloud.error()) {
+          <p class="sub bad"><span class="pi pi-exclamation-triangle"></span> Ошибка синхронизации: {{ cloud.error() }}</p>
+        } @else if (cloud.lastSync()) {
+          <p class="sub ok"><span class="pi pi-check-circle"></span> Синхронизировано: {{ syncTime() }}</p>
+        }
+        <p class="sub">ID bin: <b>{{ store.settings().cloudBinId || '—' }}</b> — он должен совпадать на всех устройствах.</p>
 
         <h4 class="sect">Аккаунт по QR</h4>
         <p class="sub" style="margin:0">QR кодирует твоё имя и настройки (вместе с API-ключом и облаком). Отсканируй его на другом устройстве, чтобы войти в этот аккаунт и подтянуть заметки из облака.</p>
@@ -166,6 +172,7 @@ export class Settings implements OnDestroy {
 
   isLight() { return this.store.theme() === 'light'; }
   toggleTheme(on: boolean) { this.store.setTheme(on ? 'light' : 'dark'); }
+  syncTime(): string { const t = this.cloud.lastSync(); return t ? new Date(t).toLocaleString('ru') : '—'; }
 
   toggle() { if (!this.open()) this.form = { ...this.store.settings() }; this.open.update(v => !v); }
 

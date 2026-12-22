@@ -196,7 +196,7 @@ export class Calendar {
 
   dayEntries = computed<Entry[]>(() => {
     const k = key(this.selected());
-    return this.store.entries().filter(e => key(new Date(e.ts)) === k);
+    return this.store.entries().filter(e => key(new Date(e.ts)) === k).sort((a, b) => b.ts - a.ts);
   });
   selectedDaySum = computed(() => this.totalsMap()[key(this.selected())] || 0);
   count = computed(() => this.dayEntries().length);

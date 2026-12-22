@@ -123,7 +123,8 @@ export class App implements OnDestroy {
 
   readonly shown = computed(() => {
     const day = dayKey(Date.now());
-    return this.filter() === 'all' ? this.entries() : this.entries().filter(e => dayKey(e.ts) === day);
+    const list = this.filter() === 'all' ? this.entries() : this.entries().filter(e => dayKey(e.ts) === day);
+    return [...list].sort((a, b) => b.ts - a.ts); // новые сверху (по времени создания)
   });
 
   readonly totals = this.store.dayTotals;
@@ -137,6 +138,34 @@ export class App implements OnDestroy {
     return `Цель ${g} ккал · съедено ${k} (${Math.round(k / g * 100)}%). Осталось ${Math.max(0, g - k)} ккал.`;
   });
   readonly dayLabel = new Date().toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+
+  // Глобальный статус облака (индикация + диагностика ошибок синхронизации)
+  readonly cloudError = this.cloud.error;
+  readonly cloudSyncing = this.cloud.syncing;
+  readonly cloudLastSync = this.cloud.lastSync;
+  readonly cloudOn = computed(() => { const s = this.settings(); return !!(s.cloudEnabled && s.cloudBinId && s.cloudKey); });
+  readonly cloudState = computed<'off' | 'syncing' | 'error' | 'synced'>(() => {
+    if (!this.cloudOn()) return 'off';
+    if (this.cloudError()) return 'error';
+    if (this.cloudSyncing()) return 'syncing';
+    return 'synced';
+  });
+  cloudIcon(): string {
+    return ({ off: 'pi-cloud', syncing: 'pi-spinner', error: 'pi-exclamation-triangle', synced: 'pi-check-circle' } as Record<string, string>)[this.cloudState()];
+  }
+  cloudText(): string {
+    switch (this.cloudState()) {
+      case 'synced': { const t = this.cloudLastSync(); return t ? 'синхр. ' + new Date(t).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' }) : 'синхронизировано'; }
+      case 'syncing': return 'синхронизация…';
+      case 'error': return 'ошибка синхронизации';
+      default: return 'облако выкл';
+    }
+  }
+  cloudTitle(): string {
+    if (this.cloudState() === 'error') return 'Ошибка: ' + this.cloudError();
+    if (this.cloudState() === 'off') return 'Облако выключено. Включи в Настройках → Облако.';
+    return 'Открыть настройки синхронизации';
+  }
 
   toggleSettings() { this.settingsCmp()?.toggle(); }
 

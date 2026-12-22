@@ -31,6 +31,12 @@ export class Store {
   readonly theme = signal<Theme>(this.readTheme());
   /** ID удалённых записей («надгробные метки») — чтобы удаления не «воскресали» при синхронизации. */
   readonly deletedIds = signal<Set<number>>(this.readDeleted());
+  /** Локально созданные/изменённые записи, ещё не отправленные в облако (для индикации). */
+  readonly pendingSync = signal<Set<number>>(new Set());
+
+  markSynced() { this.pendingSync.set(new Set()); }
+  isPending(id: number): boolean { return this.pendingSync().has(id); }
+  private markPending(id: number) { this.pendingSync.update(s => { const n = new Set(s); n.add(id); return n; }); }
 
   constructor() {
     this.migrateLegacyEntries();
@@ -87,18 +93,21 @@ export class Store {
 
   add(entry: Entry) {
     this.entries.update(list => [entry, ...list]);
+    this.markPending(entry.id);
     this.persist();
   }
 
   update(entry: Entry) {
     const stamped: Entry = { ...entry, modified: Date.now() };
     this.entries.update(list => list.map(x => (x.id === stamped.id ? stamped : x)));
+    this.markPending(stamped.id);
     this.persist();
   }
 
   remove(id: number) {
     this.entries.update(list => list.filter(x => x.id !== id));
     this.deletedIds.update(s => { const n = new Set(s); n.add(id); return n; });
+    this.pendingSync.update(s => { const n = new Set(s); n.delete(id); return n; });
     this.persist(); this.persistDeleted();
   }
 
@@ -115,10 +124,11 @@ export class Store {
 
   /** Применяет синхронизированное состояние из облака (записи + метки удалений). */
   applyCloud(entries: Entry[], deleted: number[]) {
-    // обновляем только если реально изменилось — чтобы лишний раз не триггерить отправку
-    const sig = (l: Entry[]) => l.map(e => `${e.id}:${e.modified ?? e.ts}:${e.kcal}`).join('|');
-    if (sig(this.entries()) !== sig(entries)) {
-      this.entries.set(entries);
+    const sorted = [...entries].sort((a, b) => b.ts - a.ts); // храним упорядоченно (новые сверху)
+    // сравнение без учёта порядка — чтобы лишний раз не триггерить отправку
+    const sig = (l: Entry[]) => l.map(e => `${e.id}:${e.modified ?? e.ts}:${e.kcal}`).sort().join('|');
+    if (sig(this.entries()) !== sig(sorted)) {
+      this.entries.set(sorted);
       this.persist();
     }
     const cur = this.deletedIds();
