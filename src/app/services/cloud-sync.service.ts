@@ -46,12 +46,16 @@ export class CloudSync {
     this.lastSync.set(Date.now());
   }
 
-  /** Слияние локального и удалённого состояния с облаком. Локальные записи приоритетнее при одинаковых id. */
+  /** Слияние локального и удалённого состояния с облаком. При одинаковых id побеждает более свежая версия (по modified/ts). */
   private merge(remote: RemoteState): { entries: Entry[]; deleted: number[] } {
     const deleted = new Set<number>([...remote.deleted, ...this.store.getDeletedArr()]);
     const map = new Map<number, Entry>();
-    for (const e of remote.entries) map.set(e.id, e);
-    for (const e of this.store.entries()) map.set(e.id, e);
+    const put = (e: Entry) => {
+      const cur = map.get(e.id);
+      if (!cur || (e.modified ?? e.ts) >= (cur.modified ?? cur.ts)) map.set(e.id, e);
+    };
+    for (const e of remote.entries) put(e);
+    for (const e of this.store.entries()) put(e);
     const entries = [...map.values()].filter(e => !deleted.has(e.id));
     return { entries, deleted: [...deleted] };
   }

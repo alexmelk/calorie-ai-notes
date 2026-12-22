@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -39,6 +39,19 @@ export class App implements OnDestroy {
   private settingsCmp = viewChild(Settings);
   private pushTimer: ReturnType<typeof setTimeout> | null = null;
   private pulledOnce = false;
+  private lastPullAt = 0;
+
+  /** При возврате в приложение (телефон/вкладка снова видны) тихо подтягиваем изменения из облака. */
+  @HostListener('document:visibilitychange')
+  onVisibility() {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    const s = this.store.settings();
+    if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return;
+    const now = Date.now();
+    if (now - this.lastPullAt < 8000) return; // не чаще раза в 8 секунд
+    this.lastPullAt = now;
+    void this.cloud.pull();
+  }
 
   readonly qrLoginOpen = signal(false);
   readonly qrBusy = signal(false);

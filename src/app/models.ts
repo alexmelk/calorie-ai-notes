@@ -12,6 +12,8 @@ export type EntrySource = 'ai' | 'local' | 'manual';
 export interface Entry {
   id: number;
   ts: number;
+  /** время последнего изменения (для разрешения конфликтов при синхронизации) */
+  modified?: number;
   text: string;
   kcal: number;
   p: number;

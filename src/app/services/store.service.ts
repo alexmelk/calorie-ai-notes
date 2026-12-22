@@ -91,7 +91,8 @@ export class Store {
   }
 
   update(entry: Entry) {
-    this.entries.update(list => list.map(x => (x.id === entry.id ? entry : x)));
+    const stamped: Entry = { ...entry, modified: Date.now() };
+    this.entries.update(list => list.map(x => (x.id === stamped.id ? stamped : x)));
     this.persist();
   }
 
