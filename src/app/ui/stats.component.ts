@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { Store } from '../services/store.service';
 import { dayKey, shiftDays } from '../utils/date.util';
@@ -29,8 +29,10 @@ import { dayKey, shiftDays } from '../utils/date.util';
 
       <div class="chart" [class.has-data]="hasData()">
         @for (d of last7(); track d.key) {
-          <div class="col" [class.today]="d.isToday" [title]="d.kcal + ' ккал'">
+          <div class="col" [class.today]="d.isToday" [class.sel]="showVal(d)"
+            (mouseenter)="hoverKey.set(d.key)" (mouseleave)="hoverKey.set(null)" (click)="togglePin(d)">
             <div class="bar-area">
+              @if (showVal(d)) { <span class="bar-val" [style.bottom]="'calc(' + barPct(d.kcal) + '% + 4px)'">{{ d.kcal }}</span> }
               <div class="bar" [style.height.%]="barPct(d.kcal)" [class.over]="d.kcal > goal()"></div>
             </div>
             <span class="col-label">{{ d.label }}</span>
@@ -54,19 +56,34 @@ import { dayKey, shiftDays } from '../utils/date.util';
     .cv{display:flex;flex-direction:column;gap:2px}
     .cv-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
     .cv-v{font-size:18px}
-    .chart{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:110px;margin-top:18px;padding-top:6px}
-    .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0}
-    .bar-area{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+    .chart{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:120px;margin-top:18px;padding-top:20px}
+    .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0;cursor:pointer}
+    .bar-area{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
     .bar{width:70%;max-width:34px;min-height:3px;border-radius:6px 6px 3px 3px;background:var(--accent);transition:height .5s cubic-bezier(.4,0,.2,1)}
     .bar.over{background:var(--warn)}
     .col.today .bar{outline:2px solid var(--accent2);outline-offset:1px}
+    .col.sel .bar{filter:brightness(1.12)}
+    .bar-val{
+      position:absolute;left:50%;transform:translateX(-50%);
+      font-size:10px;font-weight:700;color:var(--txt);
+      background:var(--card2);border:1px solid var(--line);border-radius:6px;
+      padding:1px 6px;white-space:nowrap;pointer-events:none;z-index:2;
+      animation:cnFadeIn .15s ease both;
+    }
     .col-label{font-size:10.5px;color:var(--muted);text-transform:lowercase}
     .col.today .col-label{color:var(--accent);font-weight:700}
+    .col.sel .col-label{color:var(--txt)}
     .no-data{text-align:center;font-size:12.5px;margin:10px 0 0}
   `],
 })
 export class Stats {
   private store = inject(Store);
+
+  readonly hoverKey = signal<string | null>(null);
+  readonly pinnedKey = signal<string | null>(null);
+
+  showVal(d: { key: string }): boolean { return this.hoverKey() === d.key || this.pinnedKey() === d.key; }
+  togglePin(d: { key: string }) { this.pinnedKey.update(k => (k === d.key ? null : d.key)); }
 
   readonly goal = computed(() => this.store.settings().goal || 2000);
 
