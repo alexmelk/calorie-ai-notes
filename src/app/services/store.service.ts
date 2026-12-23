@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS: Settings = {
   cloudEnabled: false,
   cloudBinId: '',
   cloudKey: '',
+  supabaseUrl: '',
+  supabaseKey: '',
 };
 
 @Injectable({ providedIn: 'root' })

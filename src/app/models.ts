@@ -34,4 +34,6 @@ export interface Settings {
   cloudEnabled: boolean;
   cloudBinId: string;
   cloudKey: string;
+  supabaseUrl: string;
+  supabaseKey: string;
 }

@@ -50,7 +50,7 @@ export class App implements OnDestroy {
   onVisibility() {
     if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
     const s = this.store.settings();
-    if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return;
+    if (!s.cloudEnabled || !s.supabaseUrl || !s.supabaseKey) return;
     const now = Date.now();
     if (now - this.lastPullAt < 8000) return; // не чаще раза в 8 секунд
     this.lastPullAt = now;
@@ -75,7 +75,7 @@ export class App implements OnDestroy {
     // Первый запуск: подтянуть из облака / залить текущие заметки, если облако пустое.
     effect(() => {
       const s = this.store.settings();
-      if (!this.pulledOnce && s.cloudEnabled && s.cloudBinId && s.cloudKey) {
+      if (!this.pulledOnce && s.cloudEnabled && s.supabaseUrl && s.supabaseKey) {
         this.pulledOnce = true;
         this.cloud.initialSync().then(r => { if (r.ok && r.message !== 'off') this.toast('success', 'Облако', r.message); });
       }
@@ -84,7 +84,7 @@ export class App implements OnDestroy {
     effect(() => {
       const s = this.store.settings();
       this.store.entries(); // триггер
-      if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return;
+      if (!s.cloudEnabled || !s.supabaseUrl || !s.supabaseKey) return;
       if (this.pushTimer) clearTimeout(this.pushTimer);
       this.pushTimer = setTimeout(() => this.cloud.push(), 2000);
     });
@@ -92,7 +92,7 @@ export class App implements OnDestroy {
     this.pullTimer = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
       const s = this.store.settings();
-      if (!s.cloudEnabled || !s.cloudBinId || !s.cloudKey) return;
+      if (!s.cloudEnabled || !s.supabaseUrl || !s.supabaseKey) return;
       void this.cloud.pull();
     }, 30000);
   }
@@ -146,7 +146,7 @@ export class App implements OnDestroy {
   readonly cloudError = this.cloud.error;
   readonly cloudSyncing = this.cloud.syncing;
   readonly cloudLastSync = this.cloud.lastSync;
-  readonly cloudOn = computed(() => { const s = this.settings(); return !!(s.cloudEnabled && s.cloudBinId && s.cloudKey); });
+  readonly cloudOn = computed(() => { const s = this.settings(); return !!(s.cloudEnabled && s.supabaseUrl && s.supabaseKey); });
   readonly cloudState = computed<'off' | 'syncing' | 'error' | 'synced'>(() => {
     if (!this.cloudOn()) return 'off';
     if (this.cloudError()) return 'error';

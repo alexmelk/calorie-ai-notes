@@ -52,16 +52,16 @@ const MODELS = [
           <p-password [(ngModel)]="form.apiKey" [feedback]="false" [toggleMask]="true" style="width:100%" [inputStyle]="{width:'100%'}" /></div>
         <div><label class="field-label">Дневная норма, ккал</label><p-inputnumber style="width:100%" [(ngModel)]="form.goal" [showButtons]="false" [min]="500" [max]="8000" [useGrouping]="false" /></div>
 
-        <h4 class="sect">Облако (JSON-bin)</h4>
-        <p class="sub" style="margin:0">Бесплатное облачное хранилище. Ключ и bin уже заполнены — просто включи.</p>
+        <h4 class="sect">Облако (Supabase)</h4>
+        <p class="sub" style="margin:0">Синхронизация заметок между устройствами без лимита 100 КБ. Старые заметки из JSON-bin перенесутся автоматически при первом запуске.</p>
         <div class="row-switch">
           <p-toggleswitch [(ngModel)]="form.cloudEnabled" />
           <span>Включить автосохранение в облако</span>
         </div>
-        <div><label class="field-label">API-ключ JSON-bin</label>
-          <p-password [(ngModel)]="form.cloudKey" [feedback]="false" [toggleMask]="true" style="width:100%" [inputStyle]="{width:'100%'}" /></div>
-        <div><label class="field-label">ID bin</label>
-          <input pInputText style="width:100%" [(ngModel)]="form.cloudBinId" placeholder="например 6b29..." /></div>
+        <div><label class="field-label">Project URL</label>
+          <input pInputText style="width:100%" [(ngModel)]="form.supabaseUrl" placeholder="https://xxxx.supabase.co" /></div>
+        <div><label class="field-label">Anon / publishable ключ</label>
+          <p-password [(ngModel)]="form.supabaseKey" [feedback]="false" [toggleMask]="true" style="width:100%" [inputStyle]="{width:'100%'}" /></div>
         <div class="wrap">
           <p-button label="Отправить текущие в облако" icon="pi pi-cloud-upload" size="small" [loading]="cloud.syncing()" (onClick)="push()" />
           <p-button label="Загрузить из облака" icon="pi pi-cloud-download" severity="secondary" size="small" [loading]="cloud.syncing()" (onClick)="pull()" />
@@ -72,7 +72,6 @@ const MODELS = [
         } @else if (cloud.lastSync()) {
           <p class="sub ok"><span class="pi pi-check-circle"></span> Синхронизировано: {{ syncTime() }}</p>
         }
-        <p class="sub">ID bin: <b>{{ store.settings().cloudBinId || '—' }}</b> — он должен совпадать на всех устройствах.</p>
 
         <h4 class="sect">Аккаунт по QR</h4>
         <p class="sub" style="margin:0">QR кодирует твоё имя и настройки (вместе с API-ключом и облаком). Отсканируй его на другом устройстве, чтобы войти в этот аккаунт и подтянуть заметки из облака.</p>
@@ -186,6 +185,8 @@ export class Settings implements OnDestroy {
       cloudEnabled: !!this.form.cloudEnabled,
       cloudBinId: (this.form.cloudBinId || '').trim(),
       cloudKey: (this.form.cloudKey || '').trim(),
+      supabaseUrl: (this.form.supabaseUrl || '').trim(),
+      supabaseKey: (this.form.supabaseKey || '').trim(),
     });
     this.open.set(false);
     this.msg.add({ severity: 'success', summary: 'Настройки сохранены', detail: this.form.apiKey ? 'ИИ подключён' : 'Работаем на офлайн-словаре', life: 2500 });
@@ -195,8 +196,7 @@ export class Settings implements OnDestroy {
     this.saveCloudFields();
     const r = await this.cloud.pushCurrent();
     this.cloudOk.set(r.ok);
-    this.cloudMsg.set(r.ok ? `Готово! ID bin: ${r.message}.` : 'Ошибка: ' + r.message);
-    if (r.ok) { this.form.cloudBinId = r.message; }
+    this.cloudMsg.set(r.ok ? `Готово! ${r.message}` : 'Ошибка: ' + r.message);
   }
 
   async pull() {
@@ -212,6 +212,8 @@ export class Settings implements OnDestroy {
       cloudEnabled: !!this.form.cloudEnabled,
       cloudBinId: (this.form.cloudBinId || '').trim(),
       cloudKey: (this.form.cloudKey || '').trim(),
+      supabaseUrl: (this.form.supabaseUrl || '').trim(),
+      supabaseKey: (this.form.supabaseKey || '').trim(),
     });
   }
 
@@ -255,7 +257,7 @@ export class Settings implements OnDestroy {
     const s = this.store.settings();
     const who = acc.userName ? '«' + acc.userName + '»' : 'текущий';
     try {
-      if (s.cloudEnabled && s.cloudBinId && s.cloudKey) {
+      if (s.cloudEnabled && s.supabaseUrl && s.supabaseKey) {
         const r = await this.cloud.pull();
         this.msg.add({
           severity: r.ok ? 'success' : 'warn',
@@ -286,6 +288,8 @@ export class Settings implements OnDestroy {
       cloudEnabled: s.cloudEnabled ?? cur.cloudEnabled,
       cloudBinId: s.cloudBinId ?? cur.cloudBinId,
       cloudKey: s.cloudKey ?? cur.cloudKey,
+      supabaseUrl: s.supabaseUrl ?? cur.supabaseUrl,
+      supabaseKey: s.supabaseKey ?? cur.supabaseKey,
     };
     this.store.saveSettings(merged);
     this.form = { ...merged };

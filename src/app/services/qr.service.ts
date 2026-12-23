@@ -55,11 +55,13 @@ export class QrService {
       cloudEnabled: s.cloudEnabled ?? cur.cloudEnabled,
       cloudBinId: s.cloudBinId ?? cur.cloudBinId,
       cloudKey: s.cloudKey ?? cur.cloudKey,
+      supabaseUrl: s.supabaseUrl ?? cur.supabaseUrl,
+      supabaseKey: s.supabaseKey ?? cur.supabaseKey,
     });
     if (acc.userName) this.store.setUserName(acc.userName);
     const who = acc.userName ? '«' + acc.userName + '»' : '';
     const ns = this.store.settings();
-    if (ns.cloudEnabled && ns.cloudBinId && ns.cloudKey) {
+    if (ns.cloudEnabled && ns.supabaseUrl && ns.supabaseKey) {
       const r = await this.cloud.pull();
       return r.ok
         ? { ok: true, message: `Аккаунт ${who} загружен из облака. ${r.message}` }
